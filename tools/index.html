@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>教師工具｜明道中學．資訊科技教學網</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;800;900&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="index.html">
+      <span class="logo">工具</span>
+      <span>教師工具</span>
+    </a>
+    <span class="spacer"></span>
+    <button class="theme-toggle" onclick="toggleTheme()" aria-label="切換深淺色" title="切換深淺色">🌙</button>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="unit-hero">
+    <span class="kicker">教師工具</span>
+    <h1>電腦教室管理小工具</h1>
+    <p>給老師與資訊組使用的教室管理工具，搭配教室既有的廣播系統使用。學生上課用的教材請回到各科課程網站。</p>
+  </section>
+
+  <div class="grid">
+    <a class="card" href="weblock.html">
+      <span class="grade">v1.0.0 · Chrome／Edge</span>
+      <h2>WebLock 網址白名單</h2>
+      <p>用廣播系統一次鎖定全班瀏覽器，只能開啟老師指定的網址。</p>
+      <span class="arrow">→</span>
+    </a>
+    <a class="card" href="weblock-test.html">
+      <span class="grade">測試用</span>
+      <h2>白名單測試頁</h2>
+      <p>套用 WebLock 後逐項點擊，確認哪些網址、登入流程、嵌入內容會被擋。</p>
+      <span class="arrow">→</span>
+    </a>
+  </div>
+</main>
+
+<footer class="site">
+  明道中學．資訊科技教學網　教師工具　陳楷翔 老師<br>
+  聯絡信箱 <a href="mailto:t5089x@ms.mingdao.edu.tw">t5089x@ms.mingdao.edu.tw</a>
+</footer>
+
+<script>
+function toggleTheme(){
+  var html=document.documentElement;
+  html.setAttribute('data-theme', html.getAttribute('data-theme')==='dark'?'light':'dark');
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WebLock 白名單測試頁</title>
+<style>
+  :root { --bg:#f6f7f9; --card:#fff; --text:#1d2330; --muted:#667085; --line:#e3e6eb;
+          --ok:#127a3f; --okbg:#e6f4ea; --no:#b42318; --nobg:#fdecea; --q:#8a5a00; --qbg:#fff4dc; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--text);
+         font: 16px/1.6 "Microsoft JhengHei", "Noto Sans TC", system-ui, sans-serif; }
+  main { max-width: 900px; margin: 0 auto; padding: 24px 16px 60px; }
+  h1 { font-size: 1.5rem; margin: 0 0 4px; }
+  .sub { color: var(--muted); margin: 0 0 20px; }
+  section { background: var(--card); border: 1px solid var(--line); border-radius: 10px;
+            padding: 16px 18px; margin-bottom: 16px; }
+  h2 { font-size: 1.1rem; margin: 0 0 4px; }
+  .note { color: var(--muted); font-size: .92rem; margin: 0 0 10px; }
+  table { width: 100%; border-collapse: collapse; font-size: .95rem; }
+  th, td { text-align: left; padding: 8px 6px; border-top: 1px solid var(--line); vertical-align: top; }
+  th { color: var(--muted); font-weight: 600; border-top: none; }
+  td.n { width: 2.2em; color: var(--muted); }
+  .tag { display: inline-block; padding: 1px 8px; border-radius: 99px; font-size: .85rem; white-space: nowrap; }
+  .ok { background: var(--okbg); color: var(--ok); }
+  .no { background: var(--nobg); color: var(--no); }
+  .q  { background: var(--qbg); color: var(--q); }
+  a { color: #1a56db; word-break: break-all; }
+  button { font: inherit; padding: 6px 14px; border-radius: 6px; border: 1px solid #c5cad3;
+           background: #fff; cursor: pointer; }
+  button:hover { background: #f0f2f5; }
+  .frames { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .frames figure { margin: 0; }
+  .frames figcaption { font-size: .9rem; margin-bottom: 4px; }
+  iframe { width: 100%; height: 200px; border: 1px solid var(--line); border-radius: 6px; background: #fafafa; }
+  .res { font-family: Consolas, monospace; font-size: .9rem; }
+  img.t { width: 32px; height: 32px; vertical-align: middle; border: 1px solid var(--line); border-radius: 4px; }
+  @media (max-width: 640px) { .frames { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<main>
+  <h1>WebLock 白名單測試頁</h1>
+  <p class="sub">在學生電腦套用 WebLock 後，用 Chrome 或 Edge 打開本頁，逐項點擊，對照「預期結果」。
+  本頁要放在教學網站 <code>t5089x-commits.github.io/mingdaoinfotech/</code> 底下才打得開。</p>
+
+  <section>
+    <h2>一、點連結開新頁面</h2>
+    <p class="note">每個連結都會開在新分頁。被擋的頁面會顯示「此網頁已遭封鎖」。</p>
+    <table>
+      <tr><th></th><th>連結</th><th>說明</th><th>預期結果</th></tr>
+      <tr><td class="n">1</td><td><a href="../" target="_blank">教學網站首頁</a></td><td>同一個網站，在白名單路徑內</td><td><span class="tag ok">可以開</span></td></tr>
+      <tr><td class="n">2</td><td><a href="https://t5089x-commits.github.io/" target="_blank">t5089x-commits.github.io/</a></td><td>同一個網域，但不在 /mingdaoinfotech 路徑下</td><td><span class="tag no">被擋</span></td></tr>
+      <tr><td class="n">3</td><td><a href="https://github.com/t5089x-commits/mingdaoinfotech" target="_blank">GitHub 原始碼頁</a></td><td>網站內常見的「原始碼」連結，不同網域</td><td><span class="tag no">被擋</span></td></tr>
+      <tr><td class="n">4</td><td><a href="https://mdcpp.mingdao.edu.tw/" target="_blank">MDCPP</a></td><td>白名單網域</td><td><span class="tag ok">可以開</span></td></tr>
+      <tr><td class="n">5</td><td><a href="https://www.mingdao.edu.tw/" target="_blank">明道中學首頁</a></td><td>同屬學校，但不在白名單</td><td><span class="tag no">被擋</span></td></tr>
+      <tr><td class="n">6</td><td><a href="https://docs.google.com/forms/u/0/" target="_blank">Google 表單首頁</a></td><td>在 docs.google.com/forms 路徑下</td><td><span class="tag ok">可以開</span>（可能要求登入）</td></tr>
+      <tr><td class="n">7</td><td><a href="https://docs.google.com/document/u/0/" target="_blank">Google 文件</a></td><td>同網域 docs.google.com，但不是 /forms</td><td><span class="tag no">被擋</span></td></tr>
+      <tr><td class="n">8</td><td><a href="https://drive.google.com/" target="_blank">Google 雲端硬碟</a></td><td>表單的「上傳檔案」題會用到</td><td><span class="tag no">被擋</span></td></tr>
+      <tr><td class="n">9</td><td><a href="https://chatgpt.com/" target="_blank">ChatGPT</a></td><td>白名單網域</td><td><span class="tag ok">可以開</span></td></tr>
+      <tr><td class="n">10</td><td><a href="https://www.youtube.com/" target="_blank">YouTube</a></td><td>不在白名單</td><td><span class="tag no">被擋</span></td></tr>
+      <tr><td class="n">11</td><td><a href="https://www.google.com/search?q=apcs" target="_blank">Google 搜尋</a></td><td>不在白名單</td><td><span class="tag no">被擋</span></td></tr>
+    </table>
+  </section>
+
+  <section>
+    <h2>二、登入時跳到別的網域（最常出問題）</h2>
+    <p class="note">網站登入常會經過好幾個網域，中間任何一個不在白名單，登入就會卡住。</p>
+    <table>
+      <tr><th></th><th>測試</th><th>會經過的網域</th><th>預期結果</th></tr>
+      <tr><td class="n">12</td><td><a href="https://accounts.google.com/" target="_blank">Google 登入</a></td><td>accounts.google.com，部分流程會再跳到 accounts.youtube.com</td><td><span class="tag q">要實測</span> 卡住就把被擋的網域加入白名單</td></tr>
+      <tr><td class="n">13</td><td><a href="https://chatgpt.com/auth/login" target="_blank">ChatGPT 登入</a></td><td>auth.openai.com；選「用 Google 登入」會到 accounts.google.com；選 Microsoft 會到 login.live.com</td><td><span class="tag q">要實測</span> 用 Microsoft 登入目前會被擋</td></tr>
+    </table>
+  </section>
+
+  <section>
+    <h2>三、程式自動跳轉</h2>
+    <p class="note">網頁用程式自動換頁，也會被白名單攔下。</p>
+    <table>
+      <tr><th></th><th>測試</th><th>說明</th><th>預期結果</th></tr>
+      <tr><td class="n">14</td><td><button onclick="location.href='../'">跳到教學網站首頁</button></td><td>跳到白名單內</td><td><span class="tag ok">可以開</span></td></tr>
+      <tr><td class="n">15</td><td><button onclick="location.href='https://www.wikipedia.org/'">跳到維基百科</button></td><td>跳到白名單外</td><td><span class="tag no">被擋</span>（按返回鍵回本頁）</td></tr>
+      <tr><td class="n">16</td><td><button onclick="window.open('https://www.bing.com/','_blank')">彈出新視窗到 Bing</button></td><td>彈出視窗到白名單外</td><td><span class="tag no">被擋</span></td></tr>
+    </table>
+  </section>
+
+  <section>
+    <h2>四、網頁裡嵌入的其他網站（iframe）</h2>
+    <p class="note">嵌入的框架也受白名單限制：被擋的框架裡會顯示封鎖訊息，頁面其他部分照常。</p>
+    <div class="frames">
+      <figure><figcaption>17. 嵌入教學網站首頁 <span class="tag ok">應顯示</span></figcaption>
+        <iframe src="../" title="教學網站首頁"></iframe></figure>
+      <figure><figcaption>18. 嵌入 YouTube 影片 <span class="tag no">應被擋</span></figcaption>
+        <iframe src="https://www.youtube-nocookie.com/embed/aqz-KE-bpKQ" title="YouTube 影片" allowfullscreen></iframe></figure>
+      <figure><figcaption>19. 嵌入維基百科 <span class="tag no">應被擋</span></figcaption>
+        <iframe src="https://zh.wikipedia.org/wiki/%E6%BC%94%E7%AE%97%E6%B3%95" title="維基百科"></iframe></figure>
+      <figure><figcaption>20. 嵌入 Google 地圖 <span class="tag no">應被擋</span></figcaption>
+        <iframe src="https://www.google.com/maps?q=%E6%98%8E%E9%81%93%E4%B8%AD%E5%AD%B8&amp;output=embed" title="Google 地圖"></iframe></figure>
+    </div>
+  </section>
+
+  <section>
+    <h2>五、網頁在背景載入的資源（觀察用）</h2>
+    <p class="note">白名單主要攔「開啟頁面」。網頁在背景載入的圖片、資料一般不受影響，
+    這也是網站外觀通常不會跑掉的原因。本區自動檢測，看看實際結果。</p>
+    <table>
+      <tr><th></th><th>資源</th><th>來源網域</th><th>實際結果</th></tr>
+      <tr><td class="n">21</td><td>圖片 <img class="t" src="https://www.google.com/favicon.ico" alt="" onload="mark('r21',1)" onerror="mark('r21',0)"></td><td>www.google.com</td><td id="r21" class="res">檢測中…</td></tr>
+      <tr><td class="n">22</td><td>圖片 <img class="t" src="https://github.githubassets.com/favicons/favicon.png" alt="" onload="mark('r22',1)" onerror="mark('r22',0)"></td><td>github.githubassets.com</td><td id="r22" class="res">檢測中…</td></tr>
+      <tr><td class="n">23</td><td>背景讀取資料（fetch）</td><td>api.github.com</td><td id="r23" class="res">檢測中…</td></tr>
+    </table>
+    <p class="note" style="margin-top:10px">若這裡顯示「被擋」，代表這台電腦還有其他限制（例如「禁止上網」）；
+    單用 WebLock 時，這三項通常會「載入成功」。</p>
+  </section>
+</main>
+<script>
+  function mark(id, ok) {
+    var el = document.getElementById(id);
+    el.innerHTML = ok ? '<span class="tag ok">載入成功</span>' : '<span class="tag no">被擋／失敗</span>';
+  }
+  fetch('https://api.github.com/zen', { cache: 'no-store' })
+    .then(function (r) { if (!r.ok) throw 0; return r.text(); })
+    .then(function () { mark('r23', 1); })
+    .catch(function () { mark('r23', 0); });
+</script>
+</body>
+</html>

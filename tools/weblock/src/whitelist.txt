@@ -1,0 +1,17 @@
+# WebLock 白名單：一行一個網址，# 開頭是註解
+# 寫網域 = 開放整個網站；加上路徑 = 只開放那個路徑底下
+
+# MDCPP
+mdcpp.mingdao.edu.tw
+
+# 教學網站（只開放 mingdaoinfotech 這個網站）
+t5089x-commits.github.io/mingdaoinfotech
+
+# Google 表單
+docs.google.com/forms
+forms.gle
+accounts.google.com
+
+# ChatGPT
+chatgpt.com
+auth.openai.com

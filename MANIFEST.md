@@ -247,3 +247,20 @@
 - 之後如果哪一科的內容變大想拆成獨立 repo，記得那樣做之後總首頁的卡片連結要從
   `it-tech/index.html` 這種相對路徑，改成完整網址（例如
   `https://你的帳號.github.io/it-tech-repo/`）。
+
+## 8. 教師工具（`tools/`）—— 不是課程，學生頁面不要連過來
+
+```
+tools/
+├── index.html          ← 教師工具首頁（網址直接給老師，總首頁不放連結）
+├── weblock.html        ← WebLock 網址白名單：說明＋下載連結
+├── weblock-test.html   ← 白名單測試頁（套用 WebLock 後逐項點擊）
+├── assets/style.css    ← tools/ 專用樣式，沿用課程網站版型，不引用其他科的 assets
+├── img/                ← weblock.html 的操作截圖（檔名見 weblock.html；缺圖時頁面會顯示「截圖待補」）
+└── weblock/src/        ← WebLock 原始碼（main.c、app.manifest、app.rc、whitelist.txt、BUILD.md）
+```
+
+- **`WebLock.exe` 不放進 repo**，只放在 GitHub Releases（tag `weblock-vX.Y.Z`，
+  附件 `WebLock-vX.Y.Z.zip`）。`weblock.html` 的下載按鈕與 SHA-256 表要跟著版本一起改。
+- 更新流程：改 `tools/weblock/src/` → 重新編譯（見 BUILD.md）→ 打包 zip → 建新的 Release
+  → 更新 `weblock.html` 的版本號、下載網址、兩個 SHA-256。

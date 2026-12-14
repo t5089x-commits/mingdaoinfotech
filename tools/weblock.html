@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WebLock：用廣播系統鎖定學生瀏覽器網址｜教師工具</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;800;900&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="index.html">
+      <span class="logo">工具</span>
+      <span>教師工具</span>
+    </a>
+    <span class="spacer"></span>
+    <a class="nav-link" href="index.html">工具首頁</a>
+    <button class="theme-toggle" onclick="toggleTheme()" aria-label="切換深淺色" title="切換深淺色">🌙</button>
+  </div>
+</header>
+
+<main class="wrap">
+  <nav class="crumbs"><a href="index.html">教師工具</a> ／ <span>WebLock</span></nav>
+
+  <section class="unit-hero">
+    <span class="kicker">教師工具　WebLock v1.0.0</span>
+    <h1>WebLock：用廣播系統鎖定學生瀏覽器網址</h1>
+    <p>考試或上課時，讓學生電腦的 Chrome、Edge 只能開啟老師指定的網址，其他網站一律顯示「此網頁已遭封鎖」。不用一台一台設定，用教室既有的廣播系統「檔案傳輸＋遠端命令」一次套用到全班。</p>
+  </section>
+
+  <div class="goals">
+    <h2>🎯 這個工具能做什麼</h2>
+    <ul>
+      <li>只開放白名單內的網址，可以精確到路徑（例如只開放 Google 表單，Google 文件仍被擋）。</li>
+      <li>白名單是一個純文字檔 <code>whitelist.txt</code>，用記事本就能改，不用重新下載程式。</li>
+      <li>用兩筆遠端命令「開／關」控制全班；無硬碟開機（還原）的電腦重開機也會自動解除。</li>
+      <li>原始碼公開，程式只修改 Chrome、Edge 的網址原則，不連網、不收集任何資料。</li>
+    </ul>
+  </div>
+
+  <div class="callout warn">
+    <span class="t">⚠ 使用前請先確認</span>
+    <ul>
+      <li>學生電腦是 Windows 10／11，瀏覽器用 Chrome 或 Edge（<b>只管得到這兩個</b>，Firefox 等其他瀏覽器不受限制）。</li>
+      <li>廣播系統的遠端命令要能以系統管理員權限執行程式。本校使用 TWG eClassroom，已實測可行；其他廣播系統請先在一台電腦測試。</li>
+      <li><b>電腦沒有還原（不是無硬碟開機）時，限制會一直保留，重開機也不會解除</b>，一定要記得執行「網頁限制 關」。</li>
+      <li>這個工具會修改學生電腦的設定，使用前請先讓學校資訊組知道。</li>
+    </ul>
+  </div>
+
+  <!-- 01 下載 -->
+  <section class="block" id="download">
+    <h2><span class="num">01</span>下載</h2>
+    <p>程式放在 GitHub Releases，下載下來是一個壓縮檔，裡面有 <code>WebLock.exe</code>、<code>whitelist.txt</code>（白名單範例）、<code>操作說明.txt</code>。</p>
+    <div class="dl-row">
+      <a class="btn primary" href="https://github.com/t5089x-commits/mingdaoinfotech/releases/download/weblock-v1.0.0/WebLock-v1.0.0.zip">⬇ 下載 WebLock v1.0.0 <small>（.zip）</small></a>
+      <a class="btn" href="https://github.com/t5089x-commits/mingdaoinfotech/releases/tag/weblock-v1.0.0" target="_blank" rel="noopener">📦 Release 頁面</a>
+      <a class="btn" href="https://github.com/t5089x-commits/mingdaoinfotech/tree/main/tools/weblock/src" target="_blank" rel="noopener">📄 原始碼</a>
+    </div>
+
+    <h3>確認檔案沒有被改過（SHA-256）</h3>
+    <p>下載後算出檔案的雜湊值，跟下表一致，就代表檔案和這裡公布的是同一份、沒有被改過。</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>檔案</th><th>SHA-256</th></tr></thead>
+        <tbody>
+          <tr><td>WebLock-v1.0.0.zip</td><td class="hash">fde4431edd924429a3b1dc2e39ab9823478afd69424b7dc946cd21d3c9a4d5c3</td></tr>
+          <tr><td>WebLock.exe（解壓縮後）</td><td class="hash">0ccf76aafde460c699d22f4d0e64e7651c126d5f9f91a69bbe2b4ecdaabccb42</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <details class="howto">
+      <summary>怎麼用 PowerShell 算雜湊值？（點開看步驟）</summary>
+      <div class="howto-body">
+        <ol>
+          <li>打開放下載檔案的資料夾（例如「下載」）。</li>
+          <li>在資料夾空白處開啟 PowerShell：
+            <ul>
+              <li><b>Windows 11</b>：按右鍵 →「在終端機中開啟」。</li>
+              <li><b>Windows 10</b>：按住 <kbd>Shift</kbd> 再按右鍵 →「在這裡開啟 PowerShell 視窗」。</li>
+            </ul>
+          </li>
+          <li>貼上下面的指令，按 <kbd>Enter</kbd>：
+            <div class="code-card">
+              <div class="code-head"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="label">PowerShell：檢查壓縮檔</span>
+                <span class="actions"><button class="code-btn" onclick="copyCode(this)">複製</button></span></div>
+              <pre><code>Get-FileHash .\WebLock-v1.0.0.zip -Algorithm SHA256</code></pre>
+            </div>
+            已經解壓縮的話，到解壓縮後的資料夾改用這行檢查 exe：
+            <div class="code-card">
+              <div class="code-head"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="label">PowerShell：檢查 WebLock.exe</span>
+                <span class="actions"><button class="code-btn" onclick="copyCode(this)">複製</button></span></div>
+              <pre><code>Get-FileHash .\WebLock.exe -Algorithm SHA256</code></pre>
+            </div>
+          </li>
+          <li>對照結果中 <b>Hash</b> 那一欄和上表的值。PowerShell 會用大寫英文字母顯示，大小寫不同沒關係，字元一樣就是同一份檔案。</li>
+        </ol>
+        <p class="howto-note">結果不一樣時請不要使用，重新從本頁下載；仍然不一致請來信告知。</p>
+      </div>
+    </details>
+    <div class="callout tip">
+      <span class="t">💡 下載時跳出警告</span>
+      <p>程式沒有購買數位簽章，Chrome 可能顯示「不常下載的檔案」，請選「保留」。解壓縮後，在 <code>WebLock.exe</code> 按右鍵 →「內容」→ 勾選「<b>解除封鎖</b>」→ 確定，再傳給學生電腦。</p>
+    </div>
+    <figure class="fig">
+      <img src="img/09-unblock.png" alt="WebLock.exe 內容視窗，勾選解除封鎖" loading="lazy" onerror="this.closest('figure').classList.add('img-fail')">
+      <div class="img-fallback">📷 截圖待補<br><span>WebLock.exe 的「內容」視窗，下方勾選「解除封鎖」</span></div>
+      <figcaption>解壓縮後先在教師機解除封鎖，再傳到學生電腦。</figcaption>
+    </figure>
+  </section>
+
+  <!-- 02 原理 -->
+  <section class="block" id="how">
+    <h2><span class="num">02</span>運作原理</h2>
+    <p>Chrome 和 Edge 內建給學校、企業管理電腦用的「瀏覽器原則」。WebLock 會在學生電腦寫入兩份清單：</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>清單</th><th>內容</th><th>效果</th></tr></thead>
+        <tbody>
+          <tr><td>封鎖清單（URLBlocklist）</td><td><code>*</code></td><td>先擋掉所有網址</td></tr>
+          <tr><td>允許清單（URLAllowlist）</td><td><code>whitelist.txt</code> 裡的每一行</td><td>再開放這些網址（允許清單優先）</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>寫入這兩份清單需要系統管理員權限，學生帳號做不到。<code>WebLock.exe</code> 會要求以系統管理員身分執行，廣播系統的遠端命令會替它取得權限，所以由老師端執行就能套用。學生無法自行解除，用無痕視窗也一樣受限。</p>
+  </section>
+
+  <!-- 03 第一次設定 -->
+  <section class="block" id="setup">
+    <h2><span class="num">03</span>第一次使用：新增兩筆遠端命令</h2>
+    <p>只要設定一次，之後每次上課直接點選。檔案會用「檔案傳輸」送到學生電腦桌面的「檔案接收櫃」，所以命令行填那個位置。</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>遠端命令名稱</th><th>命令行</th><th>執行參數</th></tr></thead>
+        <tbody>
+          <tr><td>網頁限制 開</td><td><code>C:\Users\user\Desktop\檔案接收櫃\WebLock.exe</code></td><td><code>on</code></td></tr>
+          <tr><td>網頁限制 關</td><td><code>C:\Users\user\Desktop\檔案接收櫃\WebLock.exe</code></td><td><code>off</code></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p style="font-size:.88rem;color:var(--text-soft)">路徑中的 <code>user</code> 是學生電腦登入的帳號名稱；名稱可自訂。不確定路徑時，傳一次檔案後到學生電腦打開「檔案接收櫃」，從檔案總管網址列複製。</p>
+    <ol class="steps">
+      <li><b>打開遠端命令編輯器</b>
+        教師機廣播系統左側按「遠端命令」→ 選單最下方「遠端命令編輯器」→ 按「新增」，填入「網頁限制 開」那一列，執行方式選「開啟/執行」。
+        <figure class="fig">
+          <img src="img/03-cmd-on.png" alt="遠端命令編輯器中新增網頁限制開" loading="lazy" onerror="this.closest('figure').classList.add('img-fail')">
+          <div class="img-fallback">📷 截圖待補<br><span>遠端命令編輯器：名稱「網頁限制 開」、命令行、執行參數 on</span></div>
+        </figure>
+      </li>
+      <li><b>再新增「網頁限制 關」</b>
+        同樣按「新增」，命令行相同，執行參數改成 <code>off</code>。
+        <figure class="fig">
+          <img src="img/04-cmd-off.png" alt="遠端命令編輯器中新增網頁限制關" loading="lazy" onerror="this.closest('figure').classList.add('img-fail')">
+          <div class="img-fallback">📷 截圖待補<br><span>遠端命令編輯器：名稱「網頁限制 關」、執行參數 off</span></div>
+        </figure>
+      </li>
+      <li><b>確認選單出現兩筆命令</b>
+        關閉編輯器後，「遠端命令」選單裡會多出「網頁限制 開」「網頁限制 關」。
+        <figure class="fig">
+          <img src="img/05-remote-menu.png" alt="遠端命令選單出現網頁限制開與關" loading="lazy" onerror="this.closest('figure').classList.add('img-fail')">
+          <div class="img-fallback">📷 截圖待補<br><span>遠端命令選單，可看到「網頁限制 開」「網頁限制 關」</span></div>
+        </figure>
+      </li>
+    </ol>
+  </section>
+
+  <!-- 04 每次上課 -->
+  <section class="block" id="use">
+    <h2><span class="num">04</span>每次上課：鎖定</h2>
+    <ol class="steps">
+      <li><b>傳送兩個檔案</b>
+        全選學生電腦 →「檔案傳輸」→ 選擇 <code>WebLock.exe</code> 和 <code>whitelist.txt</code> 傳送。<b>兩個都要傳</b>：少了 <code>whitelist.txt</code>，程式不會套用任何限制。
+        <figure class="fig">
+          <img src="img/01-file-transfer.png" alt="廣播系統檔案傳輸畫面" loading="lazy" onerror="this.closest('figure').classList.add('img-fail')">
+          <div class="img-fallback">📷 截圖待補<br><span>教師機「檔案傳輸」畫面，已選取 WebLock.exe 和 whitelist.txt</span></div>
+        </figure>
+        <figure class="fig">
+          <img src="img/02-receive-folder.png" alt="學生電腦檔案接收櫃內的兩個檔案" loading="lazy" onerror="this.closest('figure').classList.add('img-fail')">
+          <div class="img-fallback">📷 截圖待補<br><span>學生電腦「檔案接收櫃」資料夾，網址列看得到完整路徑</span></div>
+          <figcaption>傳送後，學生電腦的「檔案接收櫃」會出現這兩個檔案。</figcaption>
+        </figure>
+      </li>
+      <li><b>執行「網頁限制 開」</b>
+        全選學生電腦 →「遠端命令」→「網頁限制 開」。
+      </li>
+      <li><b>請學生重開瀏覽器</b>
+        通常幾秒內就生效；已經開著的瀏覽器沒反應時，關掉重開即可。打開白名單外的網站會顯示「此網頁已遭封鎖」。
+        <figure class="fig">
+          <img src="img/06-blocked.png" alt="Chrome 顯示此網頁已遭封鎖" loading="lazy" onerror="this.closest('figure').classList.add('img-fail')">
+          <div class="img-fallback">📷 截圖待補<br><span>學生電腦 Chrome 打開白名單外網站，顯示「此網頁已遭封鎖」</span></div>
+        </figure>
+      </li>
+    </ol>
+    <div class="callout">
+      <span class="t">📌 結束時解除</span>
+      <p>全選學生電腦 →「遠端命令」→「網頁限制 關」。無硬碟開機（還原）的電腦重開機也會自動解除。</p>
+    </div>
+  </section>
+
+  <!-- 05 白名單 -->
+  <section class="block" id="whitelist">
+    <h2><span class="num">05</span>調整白名單</h2>
+    <p>用記事本打開 <code>whitelist.txt</code>，一行一個網址，<code>#</code> 開頭的是註解。改完存檔，重新做「04 每次上課」的步驟就會套用新的清單。</p>
+    <figure class="fig">
+      <img src="img/08-whitelist-notepad.png" alt="用記事本編輯 whitelist.txt" loading="lazy" onerror="this.closest('figure').classList.add('img-fail')">
+      <div class="img-fallback">📷 截圖待補<br><span>用記事本開啟 whitelist.txt 的畫面</span></div>
+    </figure>
+
+    <h3>網址寫法</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>寫法</th><th>開放範圍</th></tr></thead>
+        <tbody>
+          <tr><td><code>mdcpp.mingdao.edu.tw</code></td><td>整個網站，含子網域</td></tr>
+          <tr><td><code>docs.google.com/forms</code></td><td>只開放 Google 表單，Google 文件、試算表仍被擋</td></tr>
+          <tr><td><code>docs.google.com/forms/d/e/表單ID</code></td><td>只開放這一份表單</td></tr>
+          <tr><td><code>t5089x-commits.github.io/mingdaoinfotech</code></td><td>只開放這個 GitHub Pages 網站，同網域的其他網站仍被擋</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p style="font-size:.88rem;color:var(--text-soft)">規則是「網址開頭符合就放行」，不用寫 <code>https://</code>。</p>
+
+    <h3>範例：本校使用的白名單</h3>
+    <div class="code-card">
+      <div class="code-head"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="label">whitelist.txt</span>
+        <span class="actions"><button class="code-btn" onclick="copyCode(this)">複製</button></span></div>
+      <pre><code># MDCPP
+mdcpp.mingdao.edu.tw
+
+# 教學網站
+t5089x-commits.github.io/mingdaoinfotech
+
+# Google 表單（限定學校帳號登入時需要 accounts.google.com）
+docs.google.com/forms
+forms.gle
+accounts.google.com
+
+# ChatGPT（登入會經過 auth.openai.com）
+chatgpt.com
+auth.openai.com</code></pre>
+    </div>
+
+    <h3>小工具：貼上網址，直接轉成白名單寫法</h3>
+    <p>把瀏覽器網址列複製下來的網址（再長、再複雜都可以，一行一個）貼在左邊，右邊會自動整理成可以直接貼進 <code>whitelist.txt</code> 的內容。</p>
+    <div class="urltool">
+      <div class="urltool-opts">
+        <span class="lbl">開放範圍：</span>
+        <label><input type="radio" name="ut-mode" value="host" checked> 整個網域</label>
+        <label><input type="radio" name="ut-mode" value="seg1"> 網域＋第一層路徑</label>
+        <label><input type="radio" name="ut-mode" value="full"> 完整路徑</label>
+        <label class="sep"><input type="checkbox" id="ut-www" checked> 去掉開頭的 www.</label>
+      </div>
+      <div class="urltool-grid">
+        <div>
+          <div class="urltool-head"><span>貼上網址</span><button class="mini-btn" onclick="utClear()">清空</button></div>
+          <textarea id="ut-in" spellcheck="false" placeholder="例如：&#10;https://docs.google.com/forms/d/e/1FAIpQLSc.../viewform?usp=sf_link&#10;https://www.youtube.com/watch?v=abc123&amp;t=30s"></textarea>
+        </div>
+        <div>
+          <div class="urltool-head"><span>白名單寫法</span><button class="mini-btn" id="ut-copy" onclick="utCopy()">複製</button></div>
+          <textarea id="ut-out" spellcheck="false" readonly placeholder="結果會出現在這裡"></textarea>
+        </div>
+      </div>
+      <p class="urltool-msg" id="ut-msg"></p>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>同一個網址</th><th>整個網域</th><th>網域＋第一層路徑</th><th>完整路徑</th></tr></thead>
+        <tbody>
+          <tr><td>Google 表單連結</td><td><code>docs.google.com</code><br><small>連 Google 文件也開放</small></td><td><code>docs.google.com/forms</code><br><small>所有 Google 表單</small></td><td><code>docs.google.com/forms/d/e/…/viewform</code><br><small>只開放這一份</small></td></tr>
+          <tr><td>教學網站的某一頁</td><td><code>t5089x-commits.github.io</code><br><small>同帳號的所有網站</small></td><td><code>t5089x-commits.github.io/mingdaoinfotech</code><br><small>只有這個網站</small></td><td>只開放這一頁</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p style="font-size:.88rem;color:var(--text-soft)">一般網站選「整個網域」就好；Google 表單、GitHub Pages 這類很多人共用同一個網域的服務，選「網域＋第一層路徑」比較精準。</p>
+
+    <h3>網站裡的連結被擋怎麼辦？</h3>
+    <p>白名單網站裡的連結、自動跳轉、嵌入的影片，只要指向白名單外的網址就會被擋。最常見的是<b>登入時跳到別的網域</b>：</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>狀況</th><th>要加入的網域</th></tr></thead>
+        <tbody>
+          <tr><td>Google 登入卡住</td><td><code>accounts.youtube.com</code>（部分登入流程會經過）</td></tr>
+          <tr><td>ChatGPT 用 Microsoft 帳號登入</td><td><code>login.live.com</code>、<code>login.microsoftonline.com</code></td></tr>
+          <tr><td>Google 表單有「上傳檔案」題</td><td><code>drive.google.com</code></td></tr>
+          <tr><td>網頁嵌入的 YouTube 影片</td><td><code>www.youtube.com/embed</code>、<code>www.youtube-nocookie.com</code></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>遇到其他狀況時，看被擋頁面網址列顯示的網域，把它加進 <code>whitelist.txt</code> 即可。可以先用 <a href="weblock-test.html">白名單測試頁</a> 逐項確認哪些會被擋。</p>
+  </section>
+
+  <!-- 06 檢查與疑難排解 -->
+  <section class="block" id="faq">
+    <h2><span class="num">06</span>檢查與疑難排解</h2>
+    <h3>確認限制有沒有套用</h3>
+    <p>在學生電腦的網址列輸入 <code>chrome://policy</code>（Edge 為 <code>edge://policy</code>），看得到 <code>URLBlocklist</code> 和 <code>URLAllowlist</code> 就代表已套用。</p>
+    <figure class="fig">
+      <img src="img/07-policy.png" alt="chrome://policy 顯示 URLAllowlist 與 URLBlocklist" loading="lazy" onerror="this.closest('figure').classList.add('img-fail')">
+      <div class="img-fallback">📷 截圖待補<br><span>chrome://policy 頁面，可看到 URLAllowlist 和 URLBlocklist 兩項</span></div>
+    </figure>
+    <p>每次執行都會寫入紀錄檔 <code>C:\Users\Public\Documents\WebLock_log.txt</code>，可看到執行身分、是否取得系統管理員權限、套用了哪些網址。</p>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>狀況</th><th>原因</th><th>處理</th></tr></thead>
+        <tbody>
+          <tr><td>執行後完全沒有限制</td><td><code>whitelist.txt</code> 沒傳到，程式為避免整台擋死而不套用</td><td>兩個檔案一起重傳，再執行「網頁限制 開」</td></tr>
+          <tr><td>紀錄檔顯示 <code>elevated=NO</code></td><td>廣播系統沒有替程式取得系統管理員權限</td><td>這套廣播系統不適用，請洽資訊組</td></tr>
+          <tr><td>檔案接收櫃裡沒有 <code>WebLock.exe</code></td><td>被防毒軟體刪除或隔離</td><td>請資訊組將此檔加入防毒例外</td></tr>
+          <tr><td>學生電腦執行沒反應</td><td>檔案帶有「從網路下載」標記</td><td>在教師機對 <code>WebLock.exe</code> 解除封鎖後再傳（見 01）</td></tr>
+          <tr><td>學生重開機後又能上網</td><td>無硬碟開機會還原設定和檔案</td><td>對那台重做「04 每次上課」</td></tr>
+          <tr><td>其他瀏覽器不受限制</td><td>WebLock 只設定 Chrome、Edge</td><td>請資訊組從開機映像移除其他瀏覽器</td></tr>
+          <tr><td>學校已用群組原則設定瀏覽器</td><td>網域原則可能蓋掉 WebLock 的設定</td><td>請資訊組在群組原則中設定白名單</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- 07 原始碼 -->
+  <section class="block" id="source">
+    <h2><span class="num">07</span>原始碼與安全性</h2>
+    <p>程式用 C 撰寫，原始碼放在 <a href="https://github.com/t5089x-commits/mingdaoinfotech/tree/main/tools/weblock/src" target="_blank" rel="noopener"><code>tools/weblock/src/</code></a>，歡迎資訊組或其他老師檢查。程式只做以下幾件事：</p>
+    <ul>
+      <li>讀取同資料夾的 <code>whitelist.txt</code>。</li>
+      <li>寫入或刪除 4 個登錄機碼：<code>HKLM\SOFTWARE\Policies\Google\Chrome</code> 和 <code>HKLM\SOFTWARE\Policies\Microsoft\Edge</code> 底下的 <code>URLBlocklist</code>、<code>URLAllowlist</code>。</li>
+      <li>寫一份執行紀錄到 <code>C:\Users\Public\Documents\WebLock_log.txt</code>。</li>
+    </ul>
+    <p>不連網、不常駐、不收集任何資料，執行完就結束。</p>
+  </section>
+
+  <div class="callout">
+    <span class="t">✉ 使用回饋</span>
+    <p>歡迎其他學校的老師取用。如果有拿去用，或在別的廣播系統測試成功／失敗，麻煩寄信跟我說一聲：<a href="mailto:t5089x@ms.mingdao.edu.tw">t5089x@ms.mingdao.edu.tw</a>。</p>
+  </div>
+</main>
+
+<footer class="site">
+  明道中學．資訊科技教學網　教師工具　陳楷翔 老師<br>
+  聯絡信箱 <a href="mailto:t5089x@ms.mingdao.edu.tw">t5089x@ms.mingdao.edu.tw</a>
+</footer>
+
+<script>
+function toggleTheme(){
+  var html=document.documentElement;
+  html.setAttribute('data-theme', html.getAttribute('data-theme')==='dark'?'light':'dark');
+}
+/* ---- 網址 → 白名單寫法 ---- */
+function utConvert(){
+  var mode=document.querySelector('input[name="ut-mode"]:checked').value;
+  var noWww=document.getElementById('ut-www').checked;
+  var lines=document.getElementById('ut-in').value.split(/\r?\n/);
+  var out=[], seen={}, bad=[];
+  for(var i=0;i<lines.length;i++){
+    var s=lines[i].trim();
+    if(!s) continue;
+    var m=s.match(/(https?:\/\/|www\.)\S+/i);          // 從一段文字中抓出網址
+    if(m) s=m[0];
+    if(!/^[a-z][a-z0-9+.-]*:\/\//i.test(s)) s='https://'+s;
+    var u;
+    try{ u=new URL(s); }catch(e){ bad.push(lines[i].trim()); continue; }
+    if(!/^https?:$/.test(u.protocol) || u.hostname.indexOf('.')<0){ bad.push(lines[i].trim()); continue; }
+    var host=u.hostname.toLowerCase();
+    if(noWww) host=host.replace(/^www\./,'');
+    var segs=u.pathname.split('/').filter(function(x){return x;});
+    var r=host;
+    if(mode==='seg1' && segs.length) r=host+'/'+segs[0];
+    if(mode==='full' && segs.length) r=host+'/'+segs.join('/');
+    try{ r=decodeURI(r); }catch(e){}
+    if(!seen[r]){ seen[r]=1; out.push(r); }
+  }
+  document.getElementById('ut-out').value=out.join('\n');
+  var msg='';
+  if(out.length) msg='整理出 '+out.length+' 筆（重複的已合併）。';
+  if(bad.length) msg+=' 有 '+bad.length+' 行看不出是網址，已略過：'+bad.slice(0,3).join('、')+(bad.length>3?'…':'');
+  document.getElementById('ut-msg').textContent=msg;
+}
+function utCopy(){
+  var t=document.getElementById('ut-out'), b=document.getElementById('ut-copy');
+  if(!t.value) return;
+  var done=function(){ b.textContent='已複製'; setTimeout(function(){ b.textContent='複製'; },1500); };
+  if(navigator.clipboard){ navigator.clipboard.writeText(t.value).then(done,function(){ t.select(); document.execCommand('copy'); done(); }); }
+  else { t.select(); document.execCommand('copy'); done(); }
+}
+function utClear(){ document.getElementById('ut-in').value=''; utConvert(); }
+document.getElementById('ut-in').addEventListener('input', utConvert);
+document.getElementById('ut-www').addEventListener('change', utConvert);
+Array.prototype.forEach.call(document.querySelectorAll('input[name="ut-mode"]'), function(r){ r.addEventListener('change', utConvert); });
+
+function copyCode(btn){
+  var code=btn.closest('.code-card').querySelector('code').innerText;
+  var done=function(){ btn.textContent='已複製'; btn.classList.add('copied');
+    setTimeout(function(){ btn.textContent='複製'; btn.classList.remove('copied'); },1500); };
+  if(navigator.clipboard){ navigator.clipboard.writeText(code).then(done,function(){}); }
+  else { var t=document.createElement('textarea'); t.value=code; document.body.appendChild(t); t.select();
+    try{ document.execCommand('copy'); done(); }catch(e){} document.body.removeChild(t); }
+}
+</script>
+</body>
+</html>
