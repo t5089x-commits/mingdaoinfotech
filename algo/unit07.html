@@ -35,7 +35,8 @@ g.tv-node.visited text { fill:#04150e; }
 .minitree line { stroke: var(--text-faint); stroke-width:2; }
 .formula { font-family:var(--mono); background:var(--surface-2); border:1px solid var(--border); border-left:4px solid var(--brand); border-radius:8px; padding:9px 13px; margin:8px 0; font-weight:600; color:var(--text); }
 /* 兩欄：圖左表右 */
-.two-col { display:grid; grid-template-columns:minmax(0,0.95fr) minmax(0,1.15fr); gap:18px; align-items:center; }
+.two-col { display:grid; grid-template-columns:minmax(0,1.12fr) minmax(0,1fr); gap:20px; align-items:center; }
+.two-col .treefig svg { max-width:none; }
 @media (max-width:720px){ .two-col { grid-template-columns:1fr; } }
 .w-sub { margin:20px 0 6px; font-size:1.05rem; color:var(--brand-strong); }
 /* 通用動態樹圖 */
@@ -90,6 +91,16 @@ g.at-node.rel text { fill:#fff; }
 .lln svg { width:100%; height:auto; max-width:470px; display:block; margin:8px auto; }
 /* BST 動畫 */
 .bst-in { font:inherit; font-family:var(--mono); border:1px solid var(--border); border-radius:8px; padding:7px 11px; background:var(--surface-2); color:var(--text); width:230px; max-width:60vw; }
+/* link 欄位比較 */
+.lk-grid { display:flex; flex-wrap:wrap; gap:18px; margin:8px 0; }
+.lk-col { flex:1; min-width:250px; }
+.lk-col h4 { margin:0 0 8px; font-size:.95rem; color:var(--brand-strong); }
+.lk-rows { display:flex; flex-direction:column; gap:3px; }
+.lk-row { display:flex; gap:3px; align-items:center; }
+.lk-rlabel { font-family:var(--mono); font-size:.72rem; color:var(--text-faint); width:44px; flex:none; }
+.lk-slot { width:19px; height:19px; border-radius:3px; flex:none; }
+.lk-slot.used { background:var(--ok); }
+.lk-slot.empty { background:transparent; border:1.5px dashed var(--text-faint); }
 </style>
 </head>
 <body>
@@ -170,30 +181,30 @@ g.at-node.rel text { fill:#fff; }
 <p>認識樹之前，先把這些名詞對應到下面這棵樹（以 A 為樹根）。左邊是範例樹，右邊是術語對照表：</p>
 <div class="two-col">
 <div class="treefig">
-<svg viewBox="0 0 560 280" role="img" aria-label="術語說明用的樹">
-  <line x1="280" y1="38" x2="150" y2="108" stroke="var(--text-faint)" stroke-width="2"/>
-  <line x1="280" y1="38" x2="280" y2="108" stroke="var(--text-faint)" stroke-width="2"/>
-  <line x1="280" y1="38" x2="410" y2="108" stroke="var(--text-faint)" stroke-width="2"/>
-  <line x1="150" y1="108" x2="90" y2="178" stroke="var(--text-faint)" stroke-width="2"/>
-  <line x1="150" y1="108" x2="210" y2="178" stroke="var(--text-faint)" stroke-width="2"/>
-  <line x1="410" y1="108" x2="350" y2="178" stroke="var(--text-faint)" stroke-width="2"/>
-  <line x1="410" y1="108" x2="410" y2="178" stroke="var(--text-faint)" stroke-width="2"/>
-  <line x1="410" y1="108" x2="470" y2="178" stroke="var(--text-faint)" stroke-width="2"/>
-  <line x1="90" y1="178" x2="90" y2="248" stroke="var(--text-faint)" stroke-width="2"/>
-  <g class="tr-node"><circle cx="280" cy="38" r="19"/><text x="280" y="44" text-anchor="middle">A</text></g>
-  <g class="tr-node"><circle cx="150" cy="108" r="19"/><text x="150" y="114" text-anchor="middle">B</text></g>
-  <g class="tr-node"><circle cx="280" cy="108" r="19"/><text x="280" y="114" text-anchor="middle">C</text></g>
-  <g class="tr-node"><circle cx="410" cy="108" r="19"/><text x="410" y="114" text-anchor="middle">D</text></g>
-  <g class="tr-node"><circle cx="90" cy="178" r="19"/><text x="90" y="184" text-anchor="middle">E</text></g>
-  <g class="tr-node"><circle cx="210" cy="178" r="19"/><text x="210" y="184" text-anchor="middle">F</text></g>
-  <g class="tr-node"><circle cx="350" cy="178" r="19"/><text x="350" y="184" text-anchor="middle">H</text></g>
-  <g class="tr-node"><circle cx="410" cy="178" r="19"/><text x="410" y="184" text-anchor="middle">I</text></g>
-  <g class="tr-node"><circle cx="470" cy="178" r="19"/><text x="470" y="184" text-anchor="middle">J</text></g>
-  <g class="tr-node"><circle cx="90" cy="248" r="19"/><text x="90" y="254" text-anchor="middle">K</text></g>
-  <text x="508" y="44"  fill="var(--text-faint)" font-size="12" font-weight="700">階度 1</text>
-  <text x="508" y="114" fill="var(--text-faint)" font-size="12" font-weight="700">階度 2</text>
-  <text x="508" y="184" fill="var(--text-faint)" font-size="12" font-weight="700">階度 3</text>
-  <text x="508" y="254" fill="var(--text-faint)" font-size="12" font-weight="700">階度 4</text>
+<svg viewBox="0 0 560 400" role="img" aria-label="術語說明用的樹">
+  <line x1="280" y1="50" x2="150" y2="155" stroke="var(--text-faint)" stroke-width="2.4"/>
+  <line x1="280" y1="50" x2="280" y2="155" stroke="var(--text-faint)" stroke-width="2.4"/>
+  <line x1="280" y1="50" x2="410" y2="155" stroke="var(--text-faint)" stroke-width="2.4"/>
+  <line x1="150" y1="155" x2="90" y2="260" stroke="var(--text-faint)" stroke-width="2.4"/>
+  <line x1="150" y1="155" x2="210" y2="260" stroke="var(--text-faint)" stroke-width="2.4"/>
+  <line x1="410" y1="155" x2="350" y2="260" stroke="var(--text-faint)" stroke-width="2.4"/>
+  <line x1="410" y1="155" x2="410" y2="260" stroke="var(--text-faint)" stroke-width="2.4"/>
+  <line x1="410" y1="155" x2="470" y2="260" stroke="var(--text-faint)" stroke-width="2.4"/>
+  <line x1="90" y1="260" x2="90" y2="365" stroke="var(--text-faint)" stroke-width="2.4"/>
+  <g class="tr-node"><circle cx="280" cy="50" r="25"/><text x="280" y="57" text-anchor="middle" font-size="19">A</text></g>
+  <g class="tr-node"><circle cx="150" cy="155" r="25"/><text x="150" y="162" text-anchor="middle" font-size="19">B</text></g>
+  <g class="tr-node"><circle cx="280" cy="155" r="25"/><text x="280" y="162" text-anchor="middle" font-size="19">C</text></g>
+  <g class="tr-node"><circle cx="410" cy="155" r="25"/><text x="410" y="162" text-anchor="middle" font-size="19">D</text></g>
+  <g class="tr-node"><circle cx="90" cy="260" r="25"/><text x="90" y="267" text-anchor="middle" font-size="19">E</text></g>
+  <g class="tr-node"><circle cx="210" cy="260" r="25"/><text x="210" y="267" text-anchor="middle" font-size="19">F</text></g>
+  <g class="tr-node"><circle cx="350" cy="260" r="25"/><text x="350" y="267" text-anchor="middle" font-size="19">H</text></g>
+  <g class="tr-node"><circle cx="410" cy="260" r="25"/><text x="410" y="267" text-anchor="middle" font-size="19">I</text></g>
+  <g class="tr-node"><circle cx="470" cy="260" r="25"/><text x="470" y="267" text-anchor="middle" font-size="19">J</text></g>
+  <g class="tr-node"><circle cx="90" cy="365" r="25"/><text x="90" y="372" text-anchor="middle" font-size="19">K</text></g>
+  <text x="512" y="56"  fill="var(--text-faint)" font-size="13" font-weight="700">階度 1</text>
+  <text x="512" y="161" fill="var(--text-faint)" font-size="13" font-weight="700">階度 2</text>
+  <text x="512" y="266" fill="var(--text-faint)" font-size="13" font-weight="700">階度 3</text>
+  <text x="512" y="371" fill="var(--text-faint)" font-size="13" font-weight="700">階度 4</text>
 </svg>
 </div>
 <div class="table-wrap">
@@ -240,8 +251,8 @@ g.at-node.rel text { fill:#fff; }
 </div>
 <div class="prop-panel">
   <div class="ctrl" id="propCtrl"></div>
-  <div class="dyn-svg" id="propStage"></div>
   <div class="prop-out" id="propOut"></div>
+  <div class="dyn-svg" id="propStage"></div>
 </div>
 <div class="callout tip"><span class="t">💡 為什麼 n<sub>0</sub> = n<sub>2</sub> + 1？（直覺證明）</span>
 <p>設 n<sub>0</sub>、n<sub>1</sub>、n<sub>2</sub> 分別是分支度 0、1、2 的節點數，總節點數 n = n<sub>0</sub>+n<sub>1</sub>+n<sub>2</sub>。<br>
@@ -368,7 +379,25 @@ int main(){
 
 <section class="block">
   <h2><span class="num">07</span>一般樹 / 森林 化為二元樹</h2>
-<p>二元樹比較省記憶體，所以常把一般樹轉成二元樹。方法叫「<b>左子—右兄弟</b>（Left-child Right-sibling）」：</p>
+<p>在談「怎麼轉」之前，先講<b>為什麼</b>要把一般樹轉成二元樹——答案是：<b>省記憶體</b>。</p>
+<h3 class="w-sub">為什麼二元樹比較省記憶體？</h3>
+<p>如果用<b>指標（link）</b>來存一棵樹，每個節點都得預留「分支度」那麼多個指標欄位。問題是：一般樹的分支度可能很大（例如最多 4 個小孩，每個節點就要留 4 格），但大多數節點根本沒那麼多小孩，那些格子只好空著<b>浪費</b>。</p>
+<p>關鍵數字：一棵 n 個節點的樹，真正用到的 link（＝邊數）只有 <b>n−1 個</b>。可是若每個節點都留 k 格，總共就開了 <b>n×k 格</b>，等於浪費掉 <b>n×k−(n−1) 格</b>。k 越大浪費越兇；<b>k=2（也就是二元樹）時浪費最少</b>，所以我們把樹統一轉成二元樹。</p>
+<h3 class="w-sub">▶ 互動：一般樹 vs 二元樹，誰的空格多？</h3>
+<p>拉拉看<b>節點數 n</b> 與<b>一般樹的分支度 k</b>。下面每一格代表一個 link 欄位，<span style="color:var(--ok);font-weight:700">綠色</span>是真正用到的（共 n−1 個），<span style="color:var(--text-faint);font-weight:700">灰色虛線</span>就是<b>浪費掉的空格</b>——會看到一般樹的空格超多：</p>
+<div class="tv-wrap">
+  <div class="tv-controls">
+    <label style="font-size:.9rem;font-weight:700;color:var(--text-soft)">節點數 n：</label>
+    <input type="range" id="lkN" min="3" max="10" value="7" oninput="lkRender()" style="accent-color:var(--brand)">
+    <span class="val" id="lkNv">7</span>
+    <label style="font-size:.9rem;font-weight:700;color:var(--text-soft);margin-left:12px">一般樹分支度 k：</label>
+    <input type="range" id="lkK" min="2" max="6" value="4" oninput="lkRender()" style="accent-color:var(--brand)">
+    <span class="val" id="lkKv">4</span>
+  </div>
+  <div id="lkStage"></div>
+  <div class="tv-now" id="lkOut"></div>
+</div>
+<h3 class="w-sub">轉換方法：左子—右兄弟（Left-child Right-sibling）</h3>
 <ol>
 <li>先把同一層的<b>兄弟節點</b>用一條水平線連起來。</li>
 <li>每個父節點<b>只保留最左邊</b>那條父子連線，其餘往右的父子連線刪掉。</li>
@@ -937,10 +966,33 @@ function bstAuto(){
   bstTimer=setInterval(function(){ bstStep(); if(bstK>=bstVals.length){ clearInterval(bstTimer); bstTimer=null; btn.textContent='自動播放'; } }, 850);
 }
 
+/* ===== link 欄位浪費比較（第07節） ===== */
+function lkSlots(n,k,used){
+  var rows='', cnt=0;
+  for(var r=0;r<n;r++){
+    var cells='';
+    for(var c=0;c<k;c++){ cells+='<span class="lk-slot '+(cnt<used?'used':'empty')+'"></span>'; cnt++; }
+    rows+='<div class="lk-row"><span class="lk-rlabel">節點'+(r+1)+'</span>'+cells+'</div>';
+  }
+  return rows;
+}
+function lkRender(){
+  var n=+document.getElementById('lkN').value, k=+document.getElementById('lkK').value;
+  document.getElementById('lkNv').textContent=n; document.getElementById('lkKv').textContent=k;
+  var used=n-1, gTot=n*k, gEmpty=gTot-used, bTot=2*n, bEmpty=bTot-used;
+  var html='<div class="lk-grid">';
+  html+='<div class="lk-col"><h4>一般樹（每節點留 '+k+' 格）</h4><div class="lk-rows">'+lkSlots(n,k,used)+'</div></div>';
+  html+='<div class="lk-col"><h4>二元樹（每節點留 2 格）</h4><div class="lk-rows">'+lkSlots(n,2,used)+'</div></div>';
+  html+='</div>';
+  document.getElementById('lkStage').innerHTML=html;
+  document.getElementById('lkOut').innerHTML='<b>一般樹</b>：'+n+'×'+k+' = '+gTot+' 格，用到 '+used+' 格，<span style="color:var(--text-faint)">空 '+gEmpty+' 格</span>（浪費 '+Math.round(gEmpty/gTot*100)+'%）　｜　<b>二元樹</b>：'+n+'×2 = '+bTot+' 格，用到 '+used+' 格，空 '+bEmpty+' 格（浪費 '+Math.round(bEmpty/bTot*100)+'%）';
+}
+
 /* 初始化 */
 (function(){
   if(document.getElementById('propBtns')) propPick(1, document.getElementById('propBtns').getElementsByTagName('button')[0]);
   if(document.getElementById('atArr')) atInit();
+  if(document.getElementById('lkN')) lkRender();
   if(document.getElementById('bstInput')) bstReset();
 })();
 </script>
