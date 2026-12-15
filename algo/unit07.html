@@ -101,6 +101,16 @@ g.at-node.rel text { fill:#fff; }
 .lk-slot { width:19px; height:19px; border-radius:3px; flex:none; }
 .lk-slot.used { background:var(--ok); }
 .lk-slot.empty { background:transparent; border:1.5px dashed var(--text-faint); }
+/* 一維陣列存樹：跳格比較 */
+.arr-cmp { display:flex; flex-wrap:wrap; gap:22px; }
+.arr-col { flex:1; min-width:290px; }
+.arr-col h4 { margin:0 0 8px; font-size:.98rem; color:var(--brand-strong); text-align:center; }
+.arr-row { display:flex; flex-wrap:wrap; gap:4px; justify-content:center; margin:12px 0 4px; }
+.arr-cell { width:38px; border:1px solid var(--border); border-radius:6px; overflow:hidden; text-align:center; font-family:var(--mono); font-weight:700; }
+.arr-cell .ix { display:block; font-size:.58rem; color:var(--text-faint); background:var(--bg); padding:1px 0; }
+.arr-cell .vv { display:block; padding:6px 0; color:var(--text); }
+.arr-cell.used .vv { background:var(--ok); color:#04150e; }
+.arr-cell.gap .vv { color:var(--text-faint); background:repeating-linear-gradient(45deg,transparent,transparent 3px,var(--surface-2) 3px,var(--surface-2) 6px); border-top:1px dashed var(--text-faint); font-weight:400; }
 </style>
 </head>
 <body>
@@ -305,8 +315,8 @@ g.at-node.rel text { fill:#fff; }
 <p>把一棵完滿／完整二元樹按層編號 1、2、3… 放進陣列。<b>點陣列的任一格、或點樹上的任一個節點</b>，看它對應到哪裡，以及左子（2i）、右子（2i+1）、父節點（i//2）各在幾號：</p>
 <div class="tv-wrap">
   <div class="at-arr" id="atArr"></div>
-  <div class="dyn-svg" id="atTree"></div>
   <div class="at-info" id="atInfo">👆 點點看任一格或任一個節點…</div>
+  <div class="dyn-svg" id="atTree"></div>
 </div>
 
 <h3 class="w-sub">🔗 鏈結串列的節點長相</h3>
@@ -397,12 +407,75 @@ int main(){
   <div id="lkStage"></div>
   <div class="tv-now" id="lkOut"></div>
 </div>
+
+<h3 class="w-sub">▶ 互動：用一維陣列存二元樹，會「跳格」嗎？</h3>
+<p>上面講的是用「指標」存。另一種做法是用<b>一維陣列</b>：樹根放 <code>[1]</code>；某節點在 <code>[i]</code>，左子放 <code>[2i]</code>、右子放 <code>[2i+1]</code>（反過來，父節點就是 <code>[i//2]</code>）。<b>只要那個位置沒有節點，那一格就空著——這就是「跳格」、也就是浪費</b>。左邊是塞得剛好的平衡樹、右邊是一路往右長的斜曲樹，拉拉看、對照旁邊的實際樹，比比誰的陣列空格多：</p>
+<div class="tv-wrap">
+  <div class="arr-cmp">
+    <div class="arr-col">
+      <h4>平衡二元樹（塞得剛剛好）</h4>
+      <div class="dyn-svg" id="balTree"></div>
+      <div class="arr-row" id="balArr"></div>
+      <div class="tv-now" id="balOut" style="text-align:center"></div>
+    </div>
+    <div class="arr-col">
+      <h4>斜曲二元樹（一路往右長）</h4>
+      <div class="tv-controls" style="justify-content:center">
+        <label style="font-size:.9rem;font-weight:700;color:var(--text-soft)">節點數：</label>
+        <input type="range" id="skN" min="2" max="5" value="4" oninput="skRender()" style="accent-color:var(--brand)">
+        <span class="val" id="skNv">4</span>
+      </div>
+      <div class="dyn-svg" id="skTree"></div>
+      <div class="arr-row" id="skArr"></div>
+      <div class="tv-now" id="skOut" style="text-align:center"></div>
+    </div>
+  </div>
+</div>
+
 <h3 class="w-sub">轉換方法：左子—右兄弟（Left-child Right-sibling）</h3>
 <ol>
 <li>先把同一層的<b>兄弟節點</b>用一條水平線連起來。</li>
 <li>每個父節點<b>只保留最左邊</b>那條父子連線，其餘往右的父子連線刪掉。</li>
 <li>把剩下的連線「<b>右邊的兄弟順時鐘轉 45 度</b>」——於是「原本的第一個小孩」變成左子樹，「下一個兄弟」變成右子樹。</li>
 </ol>
+<p>用下面這棵一般樹當例子（A 有三個小孩 B、C、D；B 有兩個小孩 E、F），轉換前後長這樣：</p>
+<div class="two-col" style="align-items:start">
+  <div class="treefig">
+    <div style="text-align:center;font-weight:700;color:var(--text-soft);font-size:.9rem;margin-bottom:6px">① 原本的一般樹</div>
+    <svg viewBox="0 0 280 250" role="img" aria-label="一般樹">
+      <line x1="140" y1="42" x2="60" y2="130" stroke="var(--text-faint)" stroke-width="2.4"/>
+      <line x1="140" y1="42" x2="140" y2="130" stroke="var(--text-faint)" stroke-width="2.4"/>
+      <line x1="140" y1="42" x2="220" y2="130" stroke="var(--text-faint)" stroke-width="2.4"/>
+      <line x1="60" y1="130" x2="30" y2="215" stroke="var(--text-faint)" stroke-width="2.4"/>
+      <line x1="60" y1="130" x2="95" y2="215" stroke="var(--text-faint)" stroke-width="2.4"/>
+      <g class="tr-node"><circle cx="140" cy="42" r="22"/><text x="140" y="49" text-anchor="middle" font-size="17">A</text></g>
+      <g class="tr-node"><circle cx="60" cy="130" r="22"/><text x="60" y="137" text-anchor="middle" font-size="17">B</text></g>
+      <g class="tr-node"><circle cx="140" cy="130" r="22"/><text x="140" y="137" text-anchor="middle" font-size="17">C</text></g>
+      <g class="tr-node"><circle cx="220" cy="130" r="22"/><text x="220" y="137" text-anchor="middle" font-size="17">D</text></g>
+      <g class="tr-node"><circle cx="30" cy="215" r="22"/><text x="30" y="222" text-anchor="middle" font-size="17">E</text></g>
+      <g class="tr-node"><circle cx="95" cy="215" r="22"/><text x="95" y="222" text-anchor="middle" font-size="17">F</text></g>
+    </svg>
+  </div>
+  <div class="treefig">
+    <div style="text-align:center;font-weight:700;color:var(--text-soft);font-size:.9rem;margin-bottom:6px">② 轉成的二元樹</div>
+    <svg viewBox="0 0 300 300" role="img" aria-label="轉成的二元樹">
+      <line x1="110" y1="42" x2="110" y2="118" stroke="var(--ok)" stroke-width="3.2"/>
+      <line x1="110" y1="118" x2="55" y2="193" stroke="var(--ok)" stroke-width="3.2"/>
+      <line x1="110" y1="118" x2="185" y2="193" stroke="var(--warn)" stroke-width="3.2"/>
+      <line x1="55" y1="193" x2="100" y2="268" stroke="var(--warn)" stroke-width="3.2"/>
+      <line x1="185" y1="193" x2="245" y2="268" stroke="var(--warn)" stroke-width="3.2"/>
+      <g class="tr-node"><circle cx="110" cy="42" r="22"/><text x="110" y="49" text-anchor="middle" font-size="17">A</text></g>
+      <g class="tr-node"><circle cx="110" cy="118" r="22"/><text x="110" y="125" text-anchor="middle" font-size="17">B</text></g>
+      <g class="tr-node"><circle cx="55" cy="193" r="22"/><text x="55" y="200" text-anchor="middle" font-size="17">E</text></g>
+      <g class="tr-node"><circle cx="185" cy="193" r="22"/><text x="185" y="200" text-anchor="middle" font-size="17">C</text></g>
+      <g class="tr-node"><circle cx="100" cy="268" r="22"/><text x="100" y="275" text-anchor="middle" font-size="17">F</text></g>
+      <g class="tr-node"><circle cx="245" cy="268" r="22"/><text x="245" y="275" text-anchor="middle" font-size="17">D</text></g>
+    </svg>
+  </div>
+</div>
+<div class="callout tip"><span class="t">🎨 看顏色就懂</span>
+<p><span style="color:var(--ok);font-weight:800">綠線 = 第一個小孩（接到左指標）</span>　｜　<span style="color:var(--warn);font-weight:800">橘線 = 下一個兄弟（接到右指標）</span><br>
+對照一下：A 的第一個小孩 B 掛到左邊（綠）；B 的兄弟 C、C 的兄弟 D 一路往右串（橘）；B 的第一個小孩 E 掛到左邊（綠），E 的兄弟 F 往右（橘）。</p></div>
 <p><b>森林（多棵樹）</b>要轉二元樹時，先把各棵樹的樹根由左到右連起來，再套用上面同一套方法即可。</p>
 <div class="callout tip"><span class="t">💡 一句話記法</span>
 <p>轉完之後：<b>左指標 = 我的第一個小孩，右指標 = 我的下一個兄弟</b>。這正是用二元樹來表示任意多元樹的標準技巧。</p></div>
@@ -988,11 +1061,44 @@ function lkRender(){
   document.getElementById('lkOut').innerHTML='<b>一般樹</b>：'+n+'×'+k+' = '+gTot+' 格，用到 '+used+' 格，<span style="color:var(--text-faint)">空 '+gEmpty+' 格</span>（浪費 '+Math.round(gEmpty/gTot*100)+'%）　｜　<b>二元樹</b>：'+n+'×2 = '+bTot+' 格，用到 '+used+' 格，空 '+bEmpty+' 格（浪費 '+Math.round(bEmpty/bTot*100)+'%）';
 }
 
+/* ===== 一維陣列存樹：跳格比較（第07節） ===== */
+function assignIdx(node, idx, map, ref){
+  if(!node) return;
+  map[idx]=node.data; if(idx>ref.max)ref.max=idx;
+  assignIdx(node.left,2*idx,map,ref); assignIdx(node.right,2*idx+1,map,ref);
+}
+function renderArr(el, map, maxIdx){
+  var h='';
+  for(var i=1;i<=maxIdx;i++){
+    if(map[i]!==undefined) h+='<div class="arr-cell used"><span class="ix">'+i+'</span><span class="vv">'+map[i]+'</span></div>';
+    else h+='<div class="arr-cell gap"><span class="ix">'+i+'</span><span class="vv">空</span></div>';
+  }
+  el.innerHTML=h;
+}
+function renderBal(){
+  var root={data:8,left:{data:3,left:{data:1,left:null,right:null},right:{data:6,left:null,right:null}},right:{data:10,left:{data:9,left:null,right:null},right:{data:14,left:null,right:null}}};
+  document.getElementById('balTree').innerHTML=buildSVG(root,{r:15,rowH:62,w:360});
+  var map={},ref={max:0}; assignIdx(root,1,map,ref);
+  renderArr(document.getElementById('balArr'),map,ref.max);
+  document.getElementById('balOut').innerHTML='7 個節點，陣列開 <b>7</b> 格，剛好全滿、<b>0 跳格</b> ✅';
+}
+function skewedTree(n){ var vals=[10,20,30,40,50],root=null,cur=null; for(var i=0;i<n;i++){ var nd={data:vals[i],left:null,right:null}; if(!root){root=nd;cur=nd;} else {cur.right=nd;cur=nd;} } return root; }
+function skRender(){
+  var n=+document.getElementById('skN').value; document.getElementById('skNv').textContent=n;
+  var root=skewedTree(n);
+  document.getElementById('skTree').innerHTML=buildSVG(root,{r:15,rowH:56,w:360});
+  var map={},ref={max:0}; assignIdx(root,1,map,ref);
+  renderArr(document.getElementById('skArr'),map,ref.max);
+  document.getElementById('skOut').innerHTML='只有 <b>'+n+'</b> 個節點，陣列卻要開到 <b>'+ref.max+'</b> 格，空了 <b>'+(ref.max-n)+'</b> 格（跳格）❌';
+}
+
 /* 初始化 */
 (function(){
   if(document.getElementById('propBtns')) propPick(1, document.getElementById('propBtns').getElementsByTagName('button')[0]);
   if(document.getElementById('atArr')) atInit();
   if(document.getElementById('lkN')) lkRender();
+  if(document.getElementById('balArr')) renderBal();
+  if(document.getElementById('skN')) skRender();
   if(document.getElementById('bstInput')) bstReset();
 })();
 </script>
