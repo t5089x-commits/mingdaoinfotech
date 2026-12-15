@@ -34,6 +34,62 @@ g.tv-node.visited text { fill:#04150e; }
 .minitree circle { fill: var(--brand-soft); stroke: var(--brand); stroke-width:2; }
 .minitree line { stroke: var(--text-faint); stroke-width:2; }
 .formula { font-family:var(--mono); background:var(--surface-2); border:1px solid var(--border); border-left:4px solid var(--brand); border-radius:8px; padding:9px 13px; margin:8px 0; font-weight:600; color:var(--text); }
+/* 兩欄：圖左表右 */
+.two-col { display:grid; grid-template-columns:minmax(0,0.95fr) minmax(0,1.15fr); gap:18px; align-items:center; }
+@media (max-width:720px){ .two-col { grid-template-columns:1fr; } }
+.w-sub { margin:20px 0 6px; font-size:1.05rem; color:var(--brand-strong); }
+/* 通用動態樹圖 */
+.dyn-svg svg { width:100%; height:auto; display:block; }
+g.dn circle { fill:var(--brand-soft); stroke:var(--brand); stroke-width:2.2; transition:fill .2s,stroke .2s; }
+g.dn text { fill:var(--text); font-weight:800; font-size:14px; }
+g.dn.hl circle { fill:var(--warn); stroke:var(--warn); }
+g.dn.hl text { fill:#1a1206; }
+g.dn.leaf circle { fill:var(--ok); stroke:var(--ok); }
+g.dn.leaf text { fill:#04150e; }
+g.dn.deg2 circle { fill:var(--accent); stroke:var(--accent); }
+g.dn.deg2 text { fill:#fff; }
+g.dn.path circle { fill:var(--warn); stroke:var(--warn); }
+g.dn.path text { fill:#1a1206; }
+.dyn-edge { stroke:var(--text-faint); stroke-width:2; transition:stroke .2s; }
+.dyn-edge.hl { stroke:var(--brand); stroke-width:3.2; }
+/* 性質探索器 */
+.prop-btns { display:flex; flex-wrap:wrap; gap:8px; margin:8px 0 2px; }
+.prop-btn { text-align:left; font:inherit; font-weight:600; font-size:.9rem; cursor:pointer; background:var(--surface-2); color:var(--text); border:1px solid var(--border); border-left:4px solid var(--brand); border-radius:8px; padding:9px 13px; transition:all .15s; }
+.prop-btn:hover { border-color:var(--brand); }
+.prop-btn.on { background:var(--brand); color:#fff; border-left-color:var(--accent); }
+.prop-panel { background:var(--surface); border:1px solid var(--border); border-radius:var(--radius); padding:16px; margin-top:12px; box-shadow:var(--shadow); }
+.prop-panel .ctrl { display:flex; flex-wrap:wrap; align-items:center; gap:12px; margin-bottom:10px; }
+.prop-panel label { font-size:.9rem; font-weight:700; color:var(--text-soft); }
+.prop-panel input[type=range]{ accent-color:var(--brand); vertical-align:middle; }
+.prop-panel .val { font-family:var(--mono); font-weight:800; color:var(--brand-strong); background:var(--brand-soft); border-radius:6px; padding:2px 10px; }
+.prop-out { font-size:.96rem; margin-top:10px; color:var(--text); line-height:1.7; }
+.prop-out b { color:var(--brand-strong); }
+.shapes-wrap { display:flex; flex-wrap:wrap; gap:10px; margin-top:6px; }
+.shape-box { background:var(--surface-2); border:1px solid var(--border); border-radius:8px; padding:6px; }
+.shape-box svg { width:84px; height:auto; display:block; }
+.shape-box circle { fill:var(--brand-soft); stroke:var(--brand); stroke-width:2; }
+.shape-box line { stroke:var(--text-faint); stroke-width:2; }
+/* 陣列 <-> 樹 */
+.at-arr { display:flex; flex-wrap:wrap; gap:5px; margin:10px 0; }
+.at-cell { width:44px; text-align:center; cursor:pointer; border:1px solid var(--border); border-radius:6px; background:var(--surface-2); font-family:var(--mono); font-weight:700; user-select:none; overflow:hidden; }
+.at-cell .ix { display:block; font-size:.6rem; color:var(--text-faint); background:var(--bg); padding:1px 0; }
+.at-cell .vv { display:block; padding:7px 0; color:var(--text); }
+.at-cell.on { border-color:var(--warn); }
+.at-cell.on .vv { background:var(--warn); color:#1a1206; }
+.at-cell.rel .vv { background:var(--brand); color:#fff; }
+g.at-node { cursor:pointer; }
+g.at-node circle { fill:var(--brand-soft); stroke:var(--brand); stroke-width:2.2; }
+g.at-node text { fill:var(--text); font-weight:800; font-size:14px; }
+g.at-node.on circle { fill:var(--warn); stroke:var(--warn); }
+g.at-node.on text { fill:#1a1206; }
+g.at-node.rel circle { fill:var(--brand); stroke:var(--brand-strong); }
+g.at-node.rel text { fill:#fff; }
+.at-info { font-family:var(--mono); font-size:.92rem; margin-top:8px; color:var(--text); min-height:1.4em; line-height:1.6; }
+.at-info b { color:var(--brand-strong); }
+/* 鏈結串列節點盒子 */
+.lln svg { width:100%; height:auto; max-width:470px; display:block; margin:8px auto; }
+/* BST 動畫 */
+.bst-in { font:inherit; font-family:var(--mono); border:1px solid var(--border); border-radius:8px; padding:7px 11px; background:var(--surface-2); color:var(--text); width:230px; max-width:60vw; }
 </style>
 </head>
 <body>
@@ -111,7 +167,8 @@ g.tv-node.visited text { fill:#04150e; }
 
 <section class="block">
   <h2><span class="num">02</span>專有術語 Terminology</h2>
-<p>認識樹之前，先把這些名詞對應到下面這棵樹（以 A 為樹根）：</p>
+<p>認識樹之前，先把這些名詞對應到下面這棵樹（以 A 為樹根）。左邊是範例樹，右邊是術語對照表：</p>
+<div class="two-col">
 <div class="treefig">
 <svg viewBox="0 0 560 280" role="img" aria-label="術語說明用的樹">
   <line x1="280" y1="38" x2="150" y2="108" stroke="var(--text-faint)" stroke-width="2"/>
@@ -156,6 +213,7 @@ g.tv-node.visited text { fill:#04150e; }
 </tbody>
 </table>
 </div>
+</div>
 </section>
 
 <section class="block">
@@ -172,18 +230,24 @@ g.tv-node.visited text { fill:#04150e; }
 
 <section class="block">
   <h2><span class="num">04</span>二元樹的重要性質（計算題必背）</h2>
-<p>這幾條是考試最愛考的計算題，背起來＋會舉例就能拿分：</p>
-<div class="formula">① 第 i 層（階度 i）最多有 2<sup>i−1</sup> 個節點　（i ≥ 1）</div>
-<div class="formula">② 高度為 h 的二元樹，最多有 2<sup>h</sup>−1 個節點　（h ≥ 1）</div>
-<div class="formula">③ 總節點數 V 與總邊數 E 的關係：V = E + 1</div>
-<div class="formula">④ 葉節點數 n<sub>0</sub> 與「分支度為 2 的節點數」n<sub>2</sub> 的關係：n<sub>0</sub> = n<sub>2</sub> + 1</div>
+<p>這幾條是考試最愛考的計算題。<b>點下面任一條性質</b>，下方會出現可以拉動變數的互動圖，把數字帶進去看看樹會長怎樣、答案怎麼算出來：</p>
+<div class="prop-btns" id="propBtns">
+  <button class="prop-btn on" data-p="1" onclick="propPick(1,this)">① 第 i 層最多 2^(i−1) 個節點</button>
+  <button class="prop-btn" data-p="2" onclick="propPick(2,this)">② 高度 h 最多 2^h−1 個節點</button>
+  <button class="prop-btn" data-p="3" onclick="propPick(3,this)">③ V = E + 1</button>
+  <button class="prop-btn" data-p="4" onclick="propPick(4,this)">④ n₀ = n₂ + 1</button>
+  <button class="prop-btn" data-p="5" onclick="propPick(5,this)">⑤ 不同形狀的樹 = 卡塔蘭數</button>
+</div>
+<div class="prop-panel">
+  <div class="ctrl" id="propCtrl"></div>
+  <div class="dyn-svg" id="propStage"></div>
+  <div class="prop-out" id="propOut"></div>
+</div>
 <div class="callout tip"><span class="t">💡 為什麼 n<sub>0</sub> = n<sub>2</sub> + 1？（直覺證明）</span>
 <p>設 n<sub>0</sub>、n<sub>1</sub>、n<sub>2</sub> 分別是分支度 0、1、2 的節點數，總節點數 n = n<sub>0</sub>+n<sub>1</sub>+n<sub>2</sub>。<br>
 從「邊」來數：每條邊都是某個節點「往下連出去」的，所以邊數 = n<sub>1</sub>×1 + n<sub>2</sub>×2。<br>
 又因為一棵樹「邊數 = 節點數 − 1」（性質③），所以 n<sub>1</sub>+2n<sub>2</sub> = n − 1 = n<sub>0</sub>+n<sub>1</sub>+n<sub>2</sub> − 1。<br>
 兩邊消去 n<sub>1</sub>、整理後就得到 <b>n<sub>0</sub> = n<sub>2</sub> + 1</b>。</p></div>
-<div class="formula">⑤ n 個節點能組出幾種不同形狀的二元樹 = 卡塔蘭數 (Catalan)　C<sub>n</sub> = (2n)! / ((n+1)! · n!)</div>
-<p>例如 n=3 時，C<sub>3</sub> = 6!/(4!·3!) = 5，共有 5 種不同形狀的二元樹。</p>
 <div class="exercise">
 <h4>✏️ 隨堂小算</h4>
 <p>一棵二元樹若有 10 個葉節點（n<sub>0</sub>=10），請問「分支度為 2 的節點」有幾個？</p>
@@ -224,6 +288,46 @@ g.tv-node.visited text { fill:#04150e; }
   <p>每個節點用一個物件，存資料＋兩個指向左右子的參考（<code>left</code>、<code>right</code>）。</p>
   <p><b>優點：</b>插入、刪除容易（只要改參考），對斜曲樹比陣列省空間。<br>
   <b>缺點：</b>不容易往上找父節點；n 個節點共有 2n 個 link 欄位，真正用到的只有 n−1 個，<b>約一半的 link 是空的</b>。</p></div>
+</div>
+
+<h3 class="w-sub">▶ 互動：一維陣列怎麼對應到樹</h3>
+<p>把一棵完滿／完整二元樹按層編號 1、2、3… 放進陣列。<b>點陣列的任一格、或點樹上的任一個節點</b>，看它對應到哪裡，以及左子（2i）、右子（2i+1）、父節點（i//2）各在幾號：</p>
+<div class="tv-wrap">
+  <div class="at-arr" id="atArr"></div>
+  <div class="dyn-svg" id="atTree"></div>
+  <div class="at-info" id="atInfo">👆 點點看任一格或任一個節點…</div>
+</div>
+
+<h3 class="w-sub">🔗 鏈結串列的節點長相</h3>
+<p>鏈結表示法裡，每個節點是一個有三格的盒子：<b>左指標｜資料｜右指標</b>。沒有小孩的方向就指向 <code>None</code>（圖中以 ∅ 表示）——葉節點兩邊都是 ∅，這就是「約一半的 link 是空的」的來源：</p>
+<div class="lln">
+<svg viewBox="0 0 470 210" role="img" aria-label="鏈結串列節點盒子">
+  <defs><marker id="llar" markerWidth="9" markerHeight="9" refX="7" refY="3" orient="auto"><path d="M0,0 L7,3 L0,6 Z" fill="var(--brand)"/></marker></defs>
+  <!-- root node 1 -->
+  <rect x="175" y="18" width="40" height="38" rx="4" fill="var(--brand-soft)" stroke="var(--brand)" stroke-width="2"/>
+  <rect x="215" y="18" width="42" height="38" fill="var(--surface)" stroke="var(--brand)" stroke-width="2"/>
+  <rect x="257" y="18" width="40" height="38" rx="4" fill="var(--brand-soft)" stroke="var(--brand)" stroke-width="2"/>
+  <text x="236" y="42" text-anchor="middle" font-size="16" font-weight="800" fill="var(--text)">1</text>
+  <text x="195" y="42" text-anchor="middle" font-size="11" font-weight="700" fill="var(--brand-strong)">left</text>
+  <text x="277" y="42" text-anchor="middle" font-size="11" font-weight="700" fill="var(--brand-strong)">right</text>
+  <!-- child 2 -->
+  <rect x="30" y="150" width="34" height="38" rx="4" fill="var(--surface-2)" stroke="var(--text-faint)" stroke-width="2"/>
+  <rect x="64" y="150" width="42" height="38" fill="var(--surface)" stroke="var(--brand)" stroke-width="2"/>
+  <rect x="106" y="150" width="34" height="38" rx="4" fill="var(--surface-2)" stroke="var(--text-faint)" stroke-width="2"/>
+  <text x="85" y="174" text-anchor="middle" font-size="16" font-weight="800" fill="var(--text)">2</text>
+  <text x="47" y="174" text-anchor="middle" font-size="14" fill="var(--text-faint)">∅</text>
+  <text x="123" y="174" text-anchor="middle" font-size="14" fill="var(--text-faint)">∅</text>
+  <!-- child 3 -->
+  <rect x="330" y="150" width="34" height="38" rx="4" fill="var(--surface-2)" stroke="var(--text-faint)" stroke-width="2"/>
+  <rect x="364" y="150" width="42" height="38" fill="var(--surface)" stroke="var(--brand)" stroke-width="2"/>
+  <rect x="406" y="150" width="34" height="38" rx="4" fill="var(--surface-2)" stroke="var(--text-faint)" stroke-width="2"/>
+  <text x="385" y="174" text-anchor="middle" font-size="16" font-weight="800" fill="var(--text)">3</text>
+  <text x="347" y="174" text-anchor="middle" font-size="14" fill="var(--text-faint)">∅</text>
+  <text x="423" y="174" text-anchor="middle" font-size="14" fill="var(--text-faint)">∅</text>
+  <!-- arrows -->
+  <line x1="195" y1="56" x2="90" y2="148" stroke="var(--brand)" stroke-width="2" marker-end="url(#llar)"/>
+  <line x1="277" y1="56" x2="385" y2="148" stroke="var(--brand)" stroke-width="2" marker-end="url(#llar)"/>
+</svg>
 </div>
 <div class="code-card">
   <div class="code-head">
@@ -520,6 +624,19 @@ int main(){
 }</code></pre>
 </div>
 
+<h3 class="w-sub">▶ 互動：把數字一個一個插進 BST</h3>
+<p>輸入幾個數字（逗號分隔），按「下一步」會把下一個數字從樹根開始比大小、沿著<span style="color:var(--warn);font-weight:700">橘色路徑</span>走到空位，<span style="color:var(--ok);font-weight:700">綠色</span>就是剛放進去的新節點：</p>
+<div class="tv-wrap">
+  <div class="tv-controls">
+    <input class="bst-in" id="bstInput" value="28,23,33,41,22,27" />
+    <button class="tv-btn primary" id="bstNext" onclick="bstStep()">下一步 ▶</button>
+    <button class="tv-btn" id="bstAutoBtn" onclick="bstAuto()">自動播放</button>
+    <button class="tv-btn" onclick="bstReset()">重置</button>
+  </div>
+  <div class="dyn-svg" id="bstStage"></div>
+  <div class="tv-now" id="bstNow">按「下一步」開始插入第一個數字…</div>
+</div>
+
 <h3 style="margin:18px 0 6px;font-size:1.05rem;color:var(--brand-strong)">插入 27</h3>
 <p>把 27 從樹根 28 開始比：27&lt;28 往左到 23，27&gt;23 往右——23 右邊是空的，27 就放在那裡。</p>
 <h3 style="margin:14px 0 6px;font-size:1.05rem;color:var(--brand-strong)">刪除節點的三種情況</h3>
@@ -645,6 +762,187 @@ function tvPlay(){
     if (tvIdx >= TV_ORDERS[tvCur].length){ clearInterval(tvTimer); tvTimer=null; btn.textContent='自動播放'; }
   }, 750);
 }
+
+/* ===== 通用：樹佈局 + SVG 產生器 ===== */
+function _layout(root){
+  var i=0, maxD=0;
+  (function rec(n,d){ if(!n) return; rec(n.left,d+1); n._x=i++; n._d=d; if(d>maxD)maxD=d; rec(n.right,d+1); })(root,0);
+  return { count:i, maxD:maxD };
+}
+function _nodes(root){ var ns=[]; (function rec(n){ if(!n)return; ns.push(n); rec(n.left); rec(n.right); })(root); return ns; }
+function buildSVG(root, o){
+  o = o || {};
+  var r = o.r||18, rowH = o.rowH||74, W = o.w||640, gClass = o.gClass||'dn';
+  var nodeClass = o.nodeClass||function(){return '';};
+  var nodeAttr = o.nodeAttr||function(){return '';};
+  var edgeCls = o.edgeCls||function(){return 'dyn-edge';};
+  var showText = (o.showText!==false);
+  if(!root) return '<svg viewBox="0 0 '+W+' 60"></svg>';
+  var L = _layout(root), count = L.count, maxD = L.maxD;
+  var H = (maxD+1)*rowH + 24;
+  var step = count>1 ? (W-60)/(count-1) : 0;
+  var X = function(n){ return count>1 ? 30 + n._x*step : W/2; };
+  var Y = function(n){ return 28 + n._d*rowH; };
+  var ns = _nodes(root), s = '';
+  // edges first
+  ns.forEach(function(n){
+    ['left','right'].forEach(function(side){
+      var c = n[side]; if(!c) return;
+      s += '<line class="'+edgeCls(n,c)+'" x1="'+X(n).toFixed(1)+'" y1="'+Y(n).toFixed(1)+'" x2="'+X(c).toFixed(1)+'" y2="'+Y(c).toFixed(1)+'"/>';
+    });
+  });
+  ns.forEach(function(n){
+    var cls = nodeClass(n); var extra = nodeAttr(n);
+    s += '<g class="'+gClass+(cls?' '+cls:'')+'" '+extra+'>';
+    s += '<circle cx="'+X(n).toFixed(1)+'" cy="'+Y(n).toFixed(1)+'" r="'+r+'"/>';
+    if(showText && n.data!=='' && n.data!=null) s += '<text x="'+X(n).toFixed(1)+'" y="'+(Y(n)+5).toFixed(1)+'" text-anchor="middle">'+n.data+'</text>';
+    s += '</g>';
+  });
+  return '<svg viewBox="0 0 '+W+' '+H.toFixed(0)+'" role="img">'+s+'</svg>';
+}
+/* 樹建構工具 */
+function fullTree(h){ if(h<=0) return null; return { data:'', left:fullTree(h-1), right:fullTree(h-1) }; }
+function completeTree(V){
+  if(V<=0) return null;
+  var a=[]; for(var k=1;k<=V;k++) a.push({data:k, idx:k, left:null, right:null});
+  for(var k=1;k<=V;k++){ if(2*k<=V)a[k-1].left=a[2*k-1]; if(2*k+1<=V)a[k-1].right=a[2*k]; }
+  return a[0];
+}
+function strictTree(k){
+  var root={data:'',left:null,right:null}, leaves=[root];
+  for(var c=0;c<k;c++){ var lf=leaves.shift(); lf.left={data:'',left:null,right:null}; lf.right={data:'',left:null,right:null}; leaves.push(lf.left,lf.right); }
+  return root;
+}
+
+/* ===== 性質探索器（第04節） ===== */
+var propP = 1;
+function propPick(p, btn){
+  propP = p;
+  var bs = document.getElementById('propBtns').getElementsByTagName('button');
+  for(var i=0;i<bs.length;i++) bs[i].classList.remove('on');
+  if(btn) btn.classList.add('on');
+  var ctrl = document.getElementById('propCtrl');
+  var defs = {1:{min:1,max:4,v:3,lbl:'層數 i'},2:{min:1,max:4,v:3,lbl:'高度 h'},3:{min:1,max:12,v:6,lbl:'節點數 V'},4:{min:0,max:5,v:2,lbl:'分支度2的節點數 n₂'},5:{min:1,max:4,v:3,lbl:'節點數 n'}};
+  var d = defs[p];
+  ctrl.innerHTML = '<label>'+d.lbl+'：</label><input type="range" id="propRange" min="'+d.min+'" max="'+d.max+'" value="'+d.v+'" oninput="propRender()"><span class="val" id="propVal">'+d.v+'</span>';
+  propRender();
+}
+function propRender(){
+  var v = parseInt(document.getElementById('propRange').value,10);
+  document.getElementById('propVal').textContent = v;
+  var stage = document.getElementById('propStage'), out = document.getElementById('propOut');
+  if(propP===1){
+    var t = fullTree(v);
+    stage.innerHTML = buildSVG(t,{showText:false, r:15, nodeClass:function(n){ return (n._d===v-1)?'hl':''; }});
+    out.innerHTML = '性質①：第 i 層最多有 2<sup>i−1</sup> 個節點。<br>這裡 i = <b>'+v+'</b>，第 '+v+' 層（<span style="color:var(--warn)">橘色</span>）最多 2<sup>'+v+'−1</sup> = <b>'+Math.pow(2,v-1)+'</b> 個節點。';
+  } else if(propP===2){
+    var t = fullTree(v);
+    stage.innerHTML = buildSVG(t,{showText:false, r:15, nodeClass:function(){return 'hl';}});
+    out.innerHTML = '性質②：高度 h 的二元樹最多有 2<sup>h</sup>−1 個節點（整棵長滿＝完滿二元樹）。<br>這裡 h = <b>'+v+'</b>，最多 2<sup>'+v+'</sup>−1 = <b>'+(Math.pow(2,v)-1)+'</b> 個節點。';
+  } else if(propP===3){
+    var t = completeTree(v);
+    stage.innerHTML = buildSVG(t,{r:16, edgeCls:function(){return 'dyn-edge hl';}});
+    out.innerHTML = '性質③：任何一棵樹，邊數 = 節點數 − 1。<br>這裡 V = <b>'+v+'</b> 個節點，數數看<span style="color:var(--brand)">藍色的邊</span>共 E = <b>'+(v-1)+'</b> 條 → <b>V = E + 1</b> ✓';
+  } else if(propP===4){
+    var t = strictTree(v);
+    var leaves=0, deg2=0;
+    _nodes(t).forEach(function(n){ if(n.left&&n.right)deg2++; else if(!n.left&&!n.right)leaves++; });
+    stage.innerHTML = buildSVG(t,{showText:false, r:15, nodeClass:function(n){ if(n.left&&n.right)return 'deg2'; if(!n.left&&!n.right)return 'leaf'; return ''; }});
+    out.innerHTML = '性質④：在嚴格二元樹裡，葉節點數 n₀ = 分支度2的節點數 n₂ + 1。<br><span style="color:var(--accent)">紫色</span>＝分支度2的節點 n₂ = <b>'+deg2+'</b>；<span style="color:var(--ok)">綠色</span>＝葉節點 n₀ = <b>'+leaves+'</b> → <b>'+leaves+' = '+deg2+' + 1</b> ✓';
+  } else {
+    var shapes = _bshapes(v);
+    var cat = shapes.length;
+    var html = '<div class="shapes-wrap">';
+    shapes.forEach(function(sh){ html += '<div class="shape-box">'+buildSVG(sh,{w:84,r:7,rowH:26,showText:false,gClass:''})+'</div>'; });
+    html += '</div>';
+    stage.innerHTML = html;
+    out.innerHTML = '性質⑤：n 個節點能組出幾種不同<b>形狀</b>的二元樹 = 卡塔蘭數 C<sub>n</sub>。<br>這裡 n = <b>'+v+'</b>，上面剛好畫出全部 <b>'+cat+'</b> 種形狀（C<sub>'+v+'</sub> = '+cat+'）。';
+  }
+}
+function _clone(n){ return n? {data:n.data,left:_clone(n.left),right:_clone(n.right)} : null; }
+function _bshapes(n){
+  if(n===0) return [null];
+  var res=[];
+  for(var i=0;i<n;i++){ var Ls=_bshapes(i), Rs=_bshapes(n-1-i);
+    for(var a=0;a<Ls.length;a++) for(var b=0;b<Rs.length;b++) res.push({data:'',left:_clone(Ls[a]),right:_clone(Rs[b])});
+  }
+  return res;
+}
+
+/* ===== 陣列 <-> 樹（第06節） ===== */
+var AT_VALS = [null,11,7,15,5,9,20,25,3,6,8]; // 1-indexed, 10 個
+var atN = 10, atRoot = null;
+function atInit(){
+  atRoot = completeTree(atN);
+  _nodes(atRoot).forEach(function(n){ n.data = AT_VALS[n.idx]; });
+  var arr = document.getElementById('atArr'); var h='';
+  for(var i=1;i<=atN;i++) h += '<div class="at-cell" id="atc'+i+'" onclick="atPick('+i+')"><span class="ix">'+i+'</span><span class="vv">'+AT_VALS[i]+'</span></div>';
+  arr.innerHTML = h;
+  document.getElementById('atTree').innerHTML = buildSVG(atRoot,{r:17, gClass:'at-node', nodeAttr:function(n){ return 'data-i="'+n.idx+'" onclick="atPick('+n.idx+')"'; }});
+}
+function atPick(i){
+  for(var k=1;k<=atN;k++){ var c=document.getElementById('atc'+k); if(c) c.className='at-cell'; }
+  var gs = document.querySelectorAll('#atTree g.at-node'); gs.forEach(function(g){ g.classList.remove('on','rel'); });
+  var rel = [2*i, 2*i+1, Math.floor(i/2)].filter(function(x){ return x>=1 && x<=atN; });
+  var cc=document.getElementById('atc'+i); if(cc) cc.classList.add('on');
+  rel.forEach(function(x){ var c=document.getElementById('atc'+x); if(c) c.classList.add('rel'); });
+  gs.forEach(function(g){ var gi=parseInt(g.getAttribute('data-i'),10); if(gi===i)g.classList.add('on'); else if(rel.indexOf(gi)>=0)g.classList.add('rel'); });
+  var L=2*i, R=2*i+1, P=Math.floor(i/2);
+  var parts = ['你點的是 <b>'+i+' 號</b>（值 '+AT_VALS[i]+'）'];
+  parts.push('左子 = 2i = '+L+(L<=atN?' 號（值 '+AT_VALS[L]+'）':' → 超出範圍，沒有左子'));
+  parts.push('右子 = 2i+1 = '+R+(R<=atN?' 號（值 '+AT_VALS[R]+'）':' → 超出範圍，沒有右子'));
+  parts.push(i===1 ? '父節點 = i//2 = 0 → 它是樹根，沒有父節點' : '父節點 = i//2 = '+P+' 號（值 '+AT_VALS[P]+'）');
+  document.getElementById('atInfo').innerHTML = parts.join('　|　');
+}
+
+/* ===== BST 插入動畫（第10節） ===== */
+var bstVals=[], bstK=0, bstRoot=null, bstTimer=null;
+function bstParse(){ var raw=document.getElementById('bstInput').value; return raw.split(/[,\s]+/).map(function(s){return parseInt(s,10);}).filter(function(x){return !isNaN(x);}); }
+function bstReset(){
+  if(bstTimer){ clearInterval(bstTimer); bstTimer=null; }
+  bstVals = bstParse(); bstK=0; bstRoot=null;
+  document.getElementById('bstStage').innerHTML = buildSVG(null,{});
+  document.getElementById('bstNow').textContent = '按「下一步」開始插入第一個數字…';
+  document.getElementById('bstNext').disabled = bstVals.length===0;
+  document.getElementById('bstAutoBtn').textContent = '自動播放';
+}
+function _bstIns(node, v, path){
+  if(node===null){ var nn={data:v,left:null,right:null,_new:true}; path.push(nn); return nn; }
+  path.push(node);
+  if(v<node.data) node.left=_bstIns(node.left,v,path);
+  else if(v>node.data) node.right=_bstIns(node.right,v,path);
+  return node;
+}
+function bstStep(){
+  if(bstK>=bstVals.length) return;
+  _nodes(bstRoot||{left:null,right:null,data:''}).forEach(function(n){ n._new=false; });
+  var v=bstVals[bstK], path=[];
+  bstRoot=_bstIns(bstRoot,v,path);
+  var pathSet=path;
+  var msgs=[];
+  for(var i=0;i<path.length-1;i++){ var nd=path[i]; msgs.push(v+(v<nd.data?'<':'>')+nd.data+(v<nd.data?'往左':'往右')); }
+  document.getElementById('bstStage').innerHTML = buildSVG(bstRoot,{r:17,
+    nodeClass:function(n){ if(n._new)return 'leaf'; return pathSet.indexOf(n)>=0?'path':''; },
+    edgeCls:function(a,b){ return (pathSet.indexOf(a)>=0 && pathSet.indexOf(b)>=0)?'dyn-edge hl':'dyn-edge'; }
+  });
+  document.getElementById('bstNow').innerHTML = '插入 <b>'+v+'</b>：'+(msgs.length? msgs.join('，')+'，':'空樹，直接當樹根，')+'放到空位 ✅';
+  bstK++;
+  if(bstK>=bstVals.length){ document.getElementById('bstNext').disabled=true; document.getElementById('bstNow').innerHTML+='　（全部插入完成）'; if(bstTimer){clearInterval(bstTimer);bstTimer=null;document.getElementById('bstAutoBtn').textContent='自動播放';} }
+}
+function bstAuto(){
+  var btn=document.getElementById('bstAutoBtn');
+  if(bstTimer){ clearInterval(bstTimer); bstTimer=null; btn.textContent='自動播放'; return; }
+  if(bstK>=bstVals.length) bstReset();
+  btn.textContent='⏸ 暫停';
+  bstTimer=setInterval(function(){ bstStep(); if(bstK>=bstVals.length){ clearInterval(bstTimer); bstTimer=null; btn.textContent='自動播放'; } }, 850);
+}
+
+/* 初始化 */
+(function(){
+  if(document.getElementById('propBtns')) propPick(1, document.getElementById('propBtns').getElementsByTagName('button')[0]);
+  if(document.getElementById('atArr')) atInit();
+  if(document.getElementById('bstInput')) bstReset();
+})();
 </script>
 </body>
 </html>
