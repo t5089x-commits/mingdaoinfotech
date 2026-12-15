@@ -102,13 +102,8 @@
     </details>
     <div class="callout tip">
       <span class="t">💡 下載時跳出警告</span>
-      <p>程式沒有購買數位簽章，Chrome 可能顯示「不常下載的檔案」，請選「保留」。解壓縮後，在 <code>WebLock.exe</code> 按右鍵 →「內容」→ 勾選「<b>解除封鎖</b>」→ 確定，再傳給學生電腦。</p>
+      <p>程式沒有購買數位簽章，Chrome 可能顯示「不常下載的檔案」，請選「保留」。下載後直接解壓縮、用廣播系統傳給學生電腦即可。</p>
     </div>
-    <figure class="fig">
-      <img src="img/09-unblock.png" alt="WebLock.exe 內容視窗，勾選解除封鎖" loading="lazy" onerror="this.closest('figure').classList.add('img-fail')">
-      <div class="img-fallback">📷 截圖待補<br><span>WebLock.exe 的「內容」視窗，下方勾選「解除封鎖」</span></div>
-      <figcaption>解壓縮後先在教師機解除封鎖，再傳到學生電腦。</figcaption>
-    </figure>
   </section>
 
   <!-- 02 原理 -->
@@ -142,11 +137,20 @@
     </div>
     <p style="font-size:.88rem;color:var(--text-soft)">路徑中的 <code>user</code> 是學生電腦登入的帳號名稱；名稱可自訂。不確定路徑時，傳一次檔案後到學生電腦打開「檔案接收櫃」，從檔案總管網址列複製。</p>
     <ol class="steps">
-      <li><b>打開遠端命令編輯器</b>
-        教師機廣播系統左側按「遠端命令」→ 選單最下方「遠端命令編輯器」→ 按「新增」，填入「網頁限制 開」那一列，執行方式選「開啟/執行」。
+      <li><b>打開遠端命令編輯器，按「新增」</b>
+        教師機廣播系統左側按「遠端命令」→ 選單最下方「遠端命令編輯器」→ 按右側「新增」。清單最下面會多出一筆 <code>&lt;Unknown&gt;</code>，下方欄位就是要填的地方。
+        <figure class="fig">
+          <img src="img/03a-cmd-new.png" alt="按新增後清單多出 Unknown 一筆" loading="lazy" onerror="this.closest('figure').classList.add('img-fail')">
+          <div class="img-fallback">📷 截圖待補<br><span>遠端命令編輯器按「新增」後出現 &lt;Unknown&gt;</span></div>
+          <figcaption>按「新增」後，選取新出現的 &lt;Unknown&gt;，在下方欄位填入內容。</figcaption>
+        </figure>
+      </li>
+      <li><b>填入「網頁限制 開」</b>
+        依上表填入名稱、命令行、執行參數 <code>on</code>，執行方式選「開啟/執行」，「最大化視窗」不要勾。
         <figure class="fig">
           <img src="img/03-cmd-on.png" alt="遠端命令編輯器中新增網頁限制開" loading="lazy" onerror="this.closest('figure').classList.add('img-fail')">
           <div class="img-fallback">📷 截圖待補<br><span>遠端命令編輯器：名稱「網頁限制 開」、命令行、執行參數 on</span></div>
+          <figcaption>紅框三欄：遠端命令名稱、命令行、執行參數。</figcaption>
         </figure>
       </li>
       <li><b>再新增「網頁限制 關」</b>
@@ -154,6 +158,7 @@
         <figure class="fig">
           <img src="img/04-cmd-off.png" alt="遠端命令編輯器中新增網頁限制關" loading="lazy" onerror="this.closest('figure').classList.add('img-fail')">
           <div class="img-fallback">📷 截圖待補<br><span>遠端命令編輯器：名稱「網頁限制 關」、執行參數 off</span></div>
+          <figcaption>命令行和「網頁限制 開」相同，只有名稱和執行參數 <code>off</code> 不同。</figcaption>
         </figure>
       </li>
       <li><b>確認選單出現兩筆命令</b>
@@ -170,26 +175,39 @@
   <section class="block" id="use">
     <h2><span class="num">04</span>每次上課：鎖定</h2>
     <ol class="steps">
-      <li><b>傳送兩個檔案</b>
-        全選學生電腦 →「檔案傳輸」→ 選擇 <code>WebLock.exe</code> 和 <code>whitelist.txt</code> 傳送。<b>兩個都要傳</b>：少了 <code>whitelist.txt</code>，程式不會套用任何限制。
+      <li><b>開啟「檔案傳輸」，按「檔案」</b>
+        全選學生電腦 → 左側「檔案傳輸」，左邊會列出接收檔案的學生電腦。按右上角「檔案」選擇要傳的檔案；下方「學生端儲存檔案的位置」維持「使用者桌面」。
         <figure class="fig">
-          <img src="img/01-file-transfer.png" alt="廣播系統檔案傳輸畫面" loading="lazy" onerror="this.closest('figure').classList.add('img-fail')">
-          <div class="img-fallback">📷 截圖待補<br><span>教師機「檔案傳輸」畫面，已選取 WebLock.exe 和 whitelist.txt</span></div>
+          <img src="img/01a-file-transfer.png" alt="廣播系統檔案傳輸畫面" loading="lazy" onerror="this.closest('figure').classList.add('img-fail')">
+          <div class="img-fallback">📷 截圖待補<br><span>教師機「檔案傳輸」畫面</span></div>
+          <figcaption>紅框：「檔案」按鈕、儲存位置「使用者桌面」、選好檔案後按的「發送」。</figcaption>
         </figure>
+      </li>
+      <li><b>一次選取 WebLock.exe 和 whitelist.txt</b>
+        到解壓縮的 <code>WebLock-v1.0.0</code> 資料夾，按住 <kbd>Ctrl</kbd> 點選 <code>WebLock</code> 和 <code>whitelist</code>，按「開啟」。<b>兩個都要傳</b>：少了 <code>whitelist.txt</code>，程式不會套用任何限制。
+        <figure class="fig">
+          <img src="img/01b-select-files.png" alt="同時選取 WebLock 與 whitelist 兩個檔案" loading="lazy" onerror="this.closest('figure').classList.add('img-fail')">
+          <div class="img-fallback">📷 截圖待補<br><span>檔案選擇視窗，同時選取 WebLock 和 whitelist</span></div>
+          <figcaption>「檔案名稱」欄會同時出現兩個檔名。</figcaption>
+        </figure>
+      </li>
+      <li><b>按「發送」</b>
+        回到檔案傳輸視窗按「發送」。完成後，學生電腦桌面的「檔案接收櫃」會出現這兩個檔案。
         <figure class="fig">
           <img src="img/02-receive-folder.png" alt="學生電腦檔案接收櫃內的兩個檔案" loading="lazy" onerror="this.closest('figure').classList.add('img-fail')">
-          <div class="img-fallback">📷 截圖待補<br><span>學生電腦「檔案接收櫃」資料夾，網址列看得到完整路徑</span></div>
-          <figcaption>傳送後，學生電腦的「檔案接收櫃」會出現這兩個檔案。</figcaption>
+          <div class="img-fallback">📷 截圖待補<br><span>學生電腦「檔案接收櫃」資料夾</span></div>
+          <figcaption>用「遙控輔導」看學生電腦：「檔案接收櫃」裡有 WebLock 和 whitelist。</figcaption>
         </figure>
       </li>
       <li><b>執行「網頁限制 開」</b>
         全選學生電腦 →「遠端命令」→「網頁限制 開」。
       </li>
       <li><b>請學生重開瀏覽器</b>
-        通常幾秒內就生效；已經開著的瀏覽器沒反應時，關掉重開即可。打開白名單外的網站會顯示「此網頁已遭封鎖」。
+        通常幾秒內就生效；已經開著的瀏覽器沒反應時，關掉重開即可。打開白名單外的網站會顯示「這個頁面遭到封鎖」（Edge 的文字略有不同）。
         <figure class="fig">
           <img src="img/06-blocked.png" alt="Chrome 顯示此網頁已遭封鎖" loading="lazy" onerror="this.closest('figure').classList.add('img-fail')">
           <div class="img-fallback">📷 截圖待補<br><span>學生電腦 Chrome 打開白名單外網站，顯示「此網頁已遭封鎖」</span></div>
+          <figcaption>打開白名單外的網站（這裡是學校首頁），Chrome 顯示「這個頁面遭到封鎖」。</figcaption>
         </figure>
       </li>
     </ol>
@@ -206,6 +224,7 @@
     <figure class="fig">
       <img src="img/08-whitelist-notepad.png" alt="用記事本編輯 whitelist.txt" loading="lazy" onerror="this.closest('figure').classList.add('img-fail')">
       <div class="img-fallback">📷 截圖待補<br><span>用記事本開啟 whitelist.txt 的畫面</span></div>
+      <figcaption>在解壓縮的資料夾裡用記事本打開 whitelist.txt，紅框內就是白名單內容。</figcaption>
     </figure>
 
     <h3>網址寫法</h3>
@@ -299,6 +318,7 @@ auth.openai.com</code></pre>
     <figure class="fig">
       <img src="img/07-policy.png" alt="chrome://policy 顯示 URLAllowlist 與 URLBlocklist" loading="lazy" onerror="this.closest('figure').classList.add('img-fail')">
       <div class="img-fallback">📷 截圖待補<br><span>chrome://policy 頁面，可看到 URLAllowlist 和 URLBlocklist 兩項</span></div>
+      <figcaption>看得到 URLAllowlist（白名單）和 URLBlocklist（<code>*</code>）就代表已套用；沒出現時先按「重新載入政策」。</figcaption>
     </figure>
     <p>每次執行都會寫入紀錄檔 <code>C:\Users\Public\Documents\WebLock_log.txt</code>，可看到執行身分、是否取得系統管理員權限、套用了哪些網址。</p>
 
@@ -309,7 +329,7 @@ auth.openai.com</code></pre>
           <tr><td>執行後完全沒有限制</td><td><code>whitelist.txt</code> 沒傳到，程式為避免整台擋死而不套用</td><td>兩個檔案一起重傳，再執行「網頁限制 開」</td></tr>
           <tr><td>紀錄檔顯示 <code>elevated=NO</code></td><td>廣播系統沒有替程式取得系統管理員權限</td><td>這套廣播系統不適用，請洽資訊組</td></tr>
           <tr><td>檔案接收櫃裡沒有 <code>WebLock.exe</code></td><td>被防毒軟體刪除或隔離</td><td>請資訊組將此檔加入防毒例外</td></tr>
-          <tr><td>學生電腦執行沒反應</td><td>檔案帶有「從網路下載」標記</td><td>在教師機對 <code>WebLock.exe</code> 解除封鎖後再傳（見 01）</td></tr>
+          <tr><td>學生電腦執行沒反應，也沒有紀錄檔</td><td>檔案帶有「從網路下載」的安全標記，Windows 擋下執行</td><td>在教師機對 <code>WebLock.exe</code> 按右鍵 →「內容」→ 勾選「解除封鎖」→ 確定，再重傳（本校實測不需要這一步）</td></tr>
           <tr><td>學生重開機後又能上網</td><td>無硬碟開機會還原設定和檔案</td><td>對那台重做「04 每次上課」</td></tr>
           <tr><td>其他瀏覽器不受限制</td><td>WebLock 只設定 Chrome、Edge</td><td>請資訊組從開機映像移除其他瀏覽器</td></tr>
           <tr><td>學校已用群組原則設定瀏覽器</td><td>網域原則可能蓋掉 WebLock 的設定</td><td>請資訊組在群組原則中設定白名單</td></tr>
