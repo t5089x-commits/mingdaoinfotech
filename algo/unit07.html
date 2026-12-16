@@ -51,6 +51,9 @@ g.dn.deg2 circle { fill:var(--accent); stroke:var(--accent); }
 g.dn.deg2 text { fill:#fff; }
 g.dn.path circle { fill:var(--warn); stroke:var(--warn); }
 g.dn.path text { fill:#1a1206; }
+g.dn.ghost circle { opacity:.15; }
+g.dn.ghost text { opacity:.15; }
+.dyn-edge.ghost { opacity:.13; }
 .dyn-edge { stroke:var(--text-faint); stroke-width:2; transition:stroke .2s; }
 .dyn-edge.hl { stroke:var(--brand); stroke-width:3.2; }
 /* 性質探索器 */
@@ -646,6 +649,18 @@ void postorder(Node* t){                 // 左 → 右 → 根
 </svg></div>
 </div>
 </div>
+<h3 class="w-sub">▶ 互動：給前序＋中序，一步步推回二元樹</h3>
+<p>先給你<b>前序</b>和<b>中序</b>，你可以先在紙上自己推推看，再按「下一步」對答案——每一步會告訴你「前序的下一個是誰的根」，以及它在中序怎麼切出左右子樹（灰色＝還沒推出來的）：</p>
+<div class="tv-wrap">
+  <div class="tv-now" id="rcSeq" style="font-family:var(--mono);margin-bottom:8px;color:var(--text)"></div>
+  <div class="tv-controls">
+    <button class="tv-btn primary" id="rcNext" onclick="rcStep()">下一步 ▶</button>
+    <button class="tv-btn" id="rcAutoBtn" onclick="rcAuto()">自動播放</button>
+    <button class="tv-btn" onclick="rcReset()">重置</button>
+  </div>
+  <div class="prop-out" id="rcNow" style="margin-top:2px"></div>
+  <div class="dyn-svg" id="rcStage"></div>
+</div>
 </section>
 
 <section class="block">
@@ -780,6 +795,37 @@ int main(){
   </table>
 </div>
 <p style="margin-top:8px;color:var(--text-soft);font-size:.92rem">樹狀結構以理解原理為主，這題留給想深入的同學挑戰；寫完可貼到 IDLE 測試再送出。</p>
+</section>
+
+<section class="block">
+  <h2><span class="num">📎</span>附錄：一維陣列的 0-based 與 1-based 編號</h2>
+<p>用一維陣列存二元樹時，有兩套編號方式，公式不一樣——<b>兩套都對，重點是別混用</b>。點按鈕切換，看同一棵樹在兩種編號下怎麼擺、公式怎麼變：</p>
+<div class="prop-btns">
+  <button class="prop-btn on" id="idxb0" onclick="idxMode(0,this)">0-based（根放 [0]）</button>
+  <button class="prop-btn" id="idxb1" onclick="idxMode(1,this)">1-based（根放 [1]）</button>
+</div>
+<div class="prop-panel">
+  <div class="formula" id="idxFormula"></div>
+  <div class="two-col" style="align-items:center">
+    <div class="dyn-svg" id="idxTree"></div>
+    <div class="arr-row" id="idxArr" style="justify-content:flex-start"></div>
+  </div>
+</div>
+<div class="table-wrap">
+<table class="center">
+<thead><tr><th></th><th>0-based（Python list 習慣）</th><th>1-based（課本／Heap 習慣）</th></tr></thead>
+<tbody>
+<tr><td>根節點</td><td>[0]</td><td>[1]（[0] 空著）</td></tr>
+<tr><td>左子</td><td>2i + 1</td><td>2i</td></tr>
+<tr><td>右子</td><td>2i + 2</td><td>2i + 1</td></tr>
+<tr><td>父節點</td><td>(i − 1) // 2</td><td>i // 2</td></tr>
+</tbody>
+</table>
+</div>
+<div class="callout warn"><span class="t">⚠ 考試看公式判斷用哪一套</span>
+<p>看到左子是 <b>2i</b>、右子 <b>2i+1</b> → 是 <b>1-based</b>；看到左子 <b>2i+1</b>、右子 <b>2i+2</b> → 是 <b>0-based</b>。兩套公式千萬別混用。</p></div>
+<div class="callout tip"><span class="t">💡 本單元的選擇</span>
+<p>內文採 <b>1-based</b>（2i／2i+1，公式最乾淨，也對應課本、APCS 與 Heap 堆積）。但真的用 <b>Python <code>list</code></b> 寫程式時，list 從 0 開始，所以實作上常用 <b>0-based</b>（2i+1／2i+2）。兩個都要會，寫哪一種就套哪一種公式。</p></div>
 </section>
 
 <div class="unit-nav">
@@ -1092,6 +1138,72 @@ function skRender(){
   document.getElementById('skOut').innerHTML='只有 <b>'+n+'</b> 個節點，陣列卻要開到 <b>'+ref.max+'</b> 格，空了 <b>'+(ref.max-n)+'</b> 格（跳格）❌';
 }
 
+/* ===== 由前序＋中序重建二元樹（第09節） ===== */
+var RC_PRE=[1,2,4,5,3,6,7], RC_IN=[4,2,5,1,6,3,7], rcRoot=null, rcOrder=[], rcT=0, rcTimer=null;
+function rcBuild(pre,ino,order){
+  if(pre.length===0) return null;
+  var root=pre[0], k=ino.indexOf(root);
+  var node={data:root,left:null,right:null, ino:ino.slice(), leftSeg:ino.slice(0,k), rightSeg:ino.slice(k+1)};
+  order.push(node);
+  node.left =rcBuild(pre.slice(1,1+k), ino.slice(0,k), order);
+  node.right=rcBuild(pre.slice(1+k),   ino.slice(k+1), order);
+  return node;
+}
+function rcDraw(){
+  var revealed=rcOrder.slice(0,rcT), cur=rcT>0?rcOrder[rcT-1]:null;
+  document.getElementById('rcStage').innerHTML=buildSVG(rcRoot,{r:17,
+    nodeClass:function(n){ if(revealed.indexOf(n)<0) return 'ghost'; return n===cur?'hl':''; },
+    edgeCls:function(a,b){ return (revealed.indexOf(a)>=0 && revealed.indexOf(b)>=0)?'dyn-edge':'dyn-edge ghost'; }
+  });
+}
+function rcReset(){
+  if(rcTimer){clearInterval(rcTimer);rcTimer=null;}
+  rcOrder=[]; rcRoot=rcBuild(RC_PRE.slice(),RC_IN.slice(),rcOrder); rcT=0;
+  document.getElementById('rcSeq').innerHTML='前序：[ '+RC_PRE.join('  ')+' ]　中序：[ '+RC_IN.join('  ')+' ]';
+  document.getElementById('rcNow').innerHTML='按「下一步」開始。（提示：前序第一個 '+RC_PRE[0]+' 一定是整棵樹的根）';
+  document.getElementById('rcNext').disabled=false;
+  document.getElementById('rcAutoBtn').textContent='自動播放';
+  rcDraw();
+}
+function rcStep(){
+  if(rcT>=rcOrder.length) return;
+  rcT++; var nd=rcOrder[rcT-1]; rcDraw();
+  document.getElementById('rcNow').innerHTML='第 '+rcT+' 步：前序下一個「<b>'+nd.data+'</b>」是這棵子樹的根。中序 ['+nd.ino.join(' ')+'] 裡，它左邊 ['+(nd.leftSeg.join(' ')||'空')+'] → 左子樹，右邊 ['+(nd.rightSeg.join(' ')||'空')+'] → 右子樹。';
+  if(rcT>=rcOrder.length){ document.getElementById('rcNext').disabled=true; document.getElementById('rcNow').innerHTML+='　✅ 整棵樹重建完成！'; if(rcTimer){clearInterval(rcTimer);rcTimer=null;document.getElementById('rcAutoBtn').textContent='自動播放';} }
+}
+function rcAuto(){
+  var btn=document.getElementById('rcAutoBtn');
+  if(rcTimer){clearInterval(rcTimer);rcTimer=null;btn.textContent='自動播放';return;}
+  if(rcT>=rcOrder.length) rcReset();
+  btn.textContent='⏸ 暫停';
+  rcTimer=setInterval(function(){ rcStep(); if(rcT>=rcOrder.length){clearInterval(rcTimer);rcTimer=null;btn.textContent='自動播放';} },950);
+}
+
+/* ===== 附錄：0-based / 1-based 編號 ===== */
+function _lf(d){ return {data:d,left:null,right:null}; }
+var IDX_TREE={data:'A',left:{data:'B',left:_lf('D'),right:_lf('E')},right:{data:'C',left:_lf('F'),right:_lf('G')}};
+function idxAssign(node,i,map,ref,mode){
+  if(!node) return;
+  map[i]=node.data; if(i>ref.max)ref.max=i;
+  if(mode===0){ idxAssign(node.left,2*i+1,map,ref,0); idxAssign(node.right,2*i+2,map,ref,0); }
+  else { idxAssign(node.left,2*i,map,ref,1); idxAssign(node.right,2*i+1,map,ref,1); }
+}
+function idxMode(mode,btn){
+  document.getElementById('idxb0').classList.toggle('on', mode===0);
+  document.getElementById('idxb1').classList.toggle('on', mode===1);
+  var start=mode===0?0:1, map={}, ref={max:start};
+  idxAssign(IDX_TREE,start,map,ref,mode);
+  var h='';
+  for(var i=0;i<=ref.max;i++){
+    if(map[i]!==undefined) h+='<div class="arr-cell used"><span class="ix">'+i+'</span><span class="vv">'+map[i]+'</span></div>';
+    else h+='<div class="arr-cell gap"><span class="ix">'+i+'</span><span class="vv">空</span></div>';
+  }
+  document.getElementById('idxArr').innerHTML=h;
+  document.getElementById('idxFormula').innerHTML = mode===0
+    ? '左子 = 2i + 1　右子 = 2i + 2　父節點 = (i − 1) // 2　（根在 [0]）'
+    : '左子 = 2i　右子 = 2i + 1　父節點 = i // 2　（根在 [1]，[0] 空著）';
+}
+
 /* 初始化 */
 (function(){
   if(document.getElementById('propBtns')) propPick(1, document.getElementById('propBtns').getElementsByTagName('button')[0]);
@@ -1099,6 +1211,8 @@ function skRender(){
   if(document.getElementById('lkN')) lkRender();
   if(document.getElementById('balArr')) renderBal();
   if(document.getElementById('skN')) skRender();
+  if(document.getElementById('rcSeq')) rcReset();
+  if(document.getElementById('idxTree')){ document.getElementById('idxTree').innerHTML=buildSVG(IDX_TREE,{r:16,rowH:62,w:340}); idxMode(0); }
   if(document.getElementById('bstInput')) bstReset();
 })();
 </script>
