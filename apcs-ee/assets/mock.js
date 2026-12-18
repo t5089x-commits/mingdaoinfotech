@@ -3,6 +3,13 @@
   "use strict";
   var KEY = "apcsee-mock-v1";
   var LIMIT = 90 * 60 * 1000;
+  /* 交卷後把成績送到老師的 Google 表單（欄位順序：班級座號、姓名、分數、答對題數、作答時間、錯的題號、交卷時間） */
+  var FORM = "https://docs.google.com/forms/d/e/1FAIpQLSezjLnNan_sqD0gPbbpS1bv2uBur_GnDE5DARXju6hYfwMH7Q/";
+  var FORM_FIELDS = ["entry.2039380442", "entry.692461812", "entry.1821119743", "entry.692157881",
+                     "entry.1139217022", "entry.436316649", "entry.337028093"];
+  /* true：交卷時在背景自動送出（表單必須設定「不需登入」才收得到）
+     false：交卷時另開分頁顯示填好的表單，學生按「提交」（表單可以要求登入明道帳號） */
+  var AUTO_SEND = true;
   var $ = function (id) { return document.getElementById(id); };
   var data = null, state = null, tick = null;
 
@@ -105,9 +112,18 @@
   /* ---------- 流程 ---------- */
   function startExam() {
     if (!state.start) {
-      state.start = Date.now();
-      state.seat = $("mk-seat").value.trim();
-      state.name = $("mk-name").value.trim();
+      var seat = $("mk-seat").value.trim(), name = $("mk-name").value.trim();
+      if (!seat || !name) {            // 表單的班級座號、姓名是必填，沒填會送不出去
+        var tip = $("mk-start-msg");
+        if (!tip) {
+          tip = document.createElement("p"); tip.id = "mk-start-msg"; tip.style.color = "#c0392b";
+          $("mk-start").parentNode.insertAdjacentElement("afterend", tip);
+        }
+        tip.textContent = "請先填好班級座號和姓名，成績才送得給老師。";
+        (seat ? $("mk-name") : $("mk-seat")).focus();
+        return;
+      }
+      state.start = Date.now(); state.seat = seat; state.name = name;
       save();
     }
     show("mk-intro", false); show("mk-bar", true); show("mk-paper", true);
@@ -135,7 +151,7 @@
     }
     show("mk-modal", false);
     $("mk-timer").textContent = timeout ? "時間到" : "已交卷";
-    markPaper(); refreshGrid(); renderResult();
+    markPaper(); refreshGrid(); renderResult(); renderSend(); autoSend();
     show("mk-result", true);
     $("mk-result").scrollIntoView({ behavior: "smooth" });
   }
@@ -179,9 +195,50 @@
     $("mk-table").innerHTML = "<div class=\"table-wrap\"><table class=\"center\"><thead><tr><th>題</th><th>原題號</th><th>難度</th><th>你的答案</th><th>正確答案</th><th>對錯</th></tr></thead><tbody>" + rows + "</tbody></table></div>";
   }
 
+  /* ---------- 成績送到 Google 表單 ---------- */
+  function resultValues() {
+    var total = data.qs.length, right = 0, wrong = [];
+    data.qs.forEach(function (it) {
+      if (state.answers[it.q] === data.ans[it.q]) right++;
+      else wrong.push("Q" + String(it.q).padStart(3, "0"));
+    });
+    var end = new Date(state.end || Date.now());
+    var pad = function (n) { return String(n).padStart(2, "0"); };
+    var when = end.getFullYear() + "/" + pad(end.getMonth() + 1) + "/" + pad(end.getDate()) + " " +
+               pad(end.getHours()) + ":" + pad(end.getMinutes());
+    return [state.seat || "", state.name || "", String(Math.round(right / total * 100)), right + "/" + total,
+            state.end && state.start ? fmt(state.end - state.start) : "", wrong.join(", ") || "全對", when];
+  }
+  function formQuery() {
+    var v = resultValues();
+    return FORM_FIELDS.map(function (f, i) { return f + "=" + encodeURIComponent(v[i]); }).join("&");
+  }
+  function formLink() { return FORM + "viewform?usp=pp_url&" + formQuery(); }
+  function autoSend() {
+    if (!AUTO_SEND || state.sent) return;
+    fetch(FORM + "formResponse", { method: "POST", mode: "no-cors",
+      headers: { "Content-Type": "application/x-www-form-urlencoded" }, body: formQuery() })
+      .then(function () { state.sent = true; save(); renderSend(); })
+      .catch(function () { renderSend(); });
+  }
+  function openForm() { window.open(formLink(), "_blank"); }
+  function renderSend() {
+    var box = $("mk-send");
+    if (!box) {
+      box = document.createElement("div"); box.id = "mk-send";
+      $("mk-score").insertAdjacentElement("afterend", box);
+    }
+    var msg = AUTO_SEND
+      ? (state.sent ? "✓ 成績已送出給老師。" : "成績送出中…如果一直沒有出現「已送出」，請按下面的按鈕手動送。")
+      : "<strong>請把成績送給老師：</strong>按下面的按鈕會開啟已經填好的 Google 表單，到那個分頁按「提交」就完成了。";
+    box.innerHTML = "<p>" + msg + "</p><p><a class=\"mk-btn\" target=\"_blank\" rel=\"noopener\" href=\"" +
+      formLink() + "\">" + (AUTO_SEND ? "沒送出？按這裡手動送" : "開啟表單送出成績") + "</a></p>";
+  }
+
   function reset() {
     try { localStorage.removeItem(KEY); } catch (e) { /* ignore */ }
     state = { answers: {} };
+    var sb = $("mk-send"); if (sb) sb.remove();
     show("mk-result", false); show("mk-bar", false); show("mk-paper", false); show("mk-intro", true);
     $("mk-timer").textContent = "90:00";
     window.scrollTo(0, 0);
@@ -211,7 +268,7 @@
     });
     $("mk-start").addEventListener("click", startExam);
     $("mk-submit").addEventListener("click", askSubmit);
-    $("mk-yes").addEventListener("click", function () { finish(false); });
+    $("mk-yes").addEventListener("click", function () { finish(false); if (!AUTO_SEND) openForm(); });
     $("mk-no").addEventListener("click", function () { show("mk-modal", false); });
     $("mk-review").addEventListener("click", function () { $("mk-paper").scrollIntoView({ behavior: "smooth" }); });
     $("mk-reset").addEventListener("click", reset);
