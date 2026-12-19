@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>實作測驗須知｜明道中學 · 資電APCS週六課程</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;800;900&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/tabs.css">
+<link rel="stylesheet" href="assets/plan.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="index.html">
+      <span class="logo">AP</span>
+      <span>明道中學 · 資電APCS週六課程<small>115 學年度第一學期 · 資電群二年級</small></span>
+    </a>
+    <span class="spacer"></span>
+    <button class="theme-toggle" onclick="toggleTheme()" aria-label="切換深淺色" title="切換深淺色">🌙</button>
+  </div>
+  <nav class="page-tabs" aria-label="課程分頁"><div class="page-tabs-inner">
+    <a href="index.html">🏠 課程首頁</a>
+    <a href="schedule.html">📅 課程規劃（練習題目表）</a>
+    <a href="functions.html">𝑓x 函式統整表</a>
+    <a href="cpp.html">⇄ C++ 對照</a>
+  </div></nav>
+</header>
+
+<main class="wrap">
+  <nav class="crumbs"><a href="index.html">課程首頁</a> ／ <a href="schedule.html#week4">課程規劃</a> ／ <span>實作測驗須知</span></nav>
+  <section class="unit-hero">
+  <span class="kicker">第 4 次課　第 5～7 節</span>
+  <h1>程式實作模擬考：考前須知</h1>
+  <p>5 題由易到難，最後一題就是 2025 年 10 月的 APCS 中級真題。<strong>限時 120 分鐘</strong>，考完約 40 分鐘檢討。開考前把這頁從頭看一遍。</p>
+  <p style="margin:14px 0 0"><a class="mk-form-btn" style="background:#fff;color:#b5123a;border-color:#fff;font-size:17px" href="https://zerojudge.tw/ShowContest?contestid=28387" target="_blank" rel="noopener">🏁 進入實作模擬考（ZeroJudge 競賽）</a></p>
+</section>
+
+<section class="block" id="check">
+  <h2><span class="num">✅</span>開考前 5 分鐘：先確認這三件事</h2>
+  <ol>
+    <li><strong>登入 ZeroJudge，打開<a href="https://zerojudge.tw/ShowContest?contestid=28387" target="_blank" rel="noopener">競賽頁</a>。</strong>電腦教室的電腦每次開機都會還原，要重新登入。忘記密碼現在就舉手，不要等開考才處理。</li>
+    <li><strong>打開 IDLE。</strong>每一題都先在 IDLE 寫好、用題目的範例輸入跑過，答案一樣再送出。</li>
+    <li><strong>送出時語言選 Python。</strong>選錯語言會出現 CE（編譯錯誤），不是你的程式寫錯。</li>
+  </ol>
+</section>
+
+<section class="block" id="rules">
+  <h2><span class="num">📌</span>考試規則（比照 APCS 考場）</h2>
+  <ul>
+    <li>只能開 <strong>IDLE、ZeroJudge 競賽頁和這一頁</strong>。不開教學網站的其他頁面、不查資料、不用 AI 工具、不用手機。</li>
+    <li>不交談、不看別人的螢幕。題目看不懂可以舉手問「題目的意思」，老師不會幫忙找程式的錯。</li>
+    <li>每一題可以送出很多次，<strong>以最高分計算</strong>，送錯不扣分。一定要<strong>從競賽頁點題目進去送出</strong>，在競賽外面送出的不會計分。</li>
+    <li>老師會在剩 30 分鐘、剩 10 分鐘時提醒時間。</li>
+  </ul>
+</section>
+
+<section class="block" id="problems">
+  <h2><span class="num">📝</span>今天要寫的 5 題</h2>
+  <p>題目請從<a href="https://zerojudge.tw/ShowContest?contestid=28387" target="_blank" rel="noopener">競賽頁</a>點進去作答，下表只是讓你先知道難度和配速。建議時間加起來剛好 120 分鐘。</p>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>順序</th><th>題目</th><th>難度</th><th>建議時間</th><th>會用到</th><th>先拿子題分</th></tr></thead>
+      <tbody>
+        <tr><td>1</td><td><b class="mono">e286</b> 籃球比賽</td><td>★</td><td>10 分鐘</td><td>讀四行、加總、判斷勝負</td><td>—</td></tr>
+        <tr><td>2</td><td><b class="mono">f605</b> 購買力</td><td>★★</td><td>15 分鐘</td><td>迴圈讀 n 行、<code>max()</code>／<code>min()</code></td><td>n = 1 佔 50 分</td></tr>
+        <tr><td>3</td><td><b class="mono">g595</b> 修補圍籬</td><td>★★★</td><td>20 分鐘</td><td>串列索引、左右鄰居、<strong>最左和最右的邊界</strong></td><td>n = 3 佔 60 分</td></tr>
+        <tr><td>4</td><td><b class="mono">e287</b> 機器人的路徑</td><td>★★★★</td><td>30 分鐘</td><td>二維串列、dr/dc 方向陣列、記錄走過的格子</td><td>n = 1（只有一列）佔 20 分</td></tr>
+        <tr><td>5</td><td><b class="mono">r488</b> 彗星撞擊</td><td>★★★★★</td><td>45 分鐘</td><td>二維建表、用 <code>max()</code>／<code>min()</code> 把範圍夾在地圖裡</td><td>R = 1（只有一列）佔 60 分</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="callout tip"><span class="t">💡 拿分策略</span>
+  <p style="margin-bottom:0">① 照順序寫，前 3 題要穩穩拿下。② 一題卡超過建議時間，<strong>先跳下一題</strong>，最後有時間再回來。③ 寫不出完整解，就先寫「子題」的簡單版：例如第 5 題只有一列（R = 1）時就是一維串列，寫出來就有 60 分，比第 4 題卡一小時划算。</p></div>
+</section>
+
+<section class="block" id="wa">
+  <h2><span class="num">⚠️</span>送出前檢查：最常見的錯</h2>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>錯誤</th><th>怎麼避免</th></tr></thead>
+      <tbody>
+        <tr><td><code>input("請輸入：")</code></td><td><code>input()</code> 括號裡<strong>不要放提示文字</strong>，系統會把它當成你的輸出。</td></tr>
+        <tr><td>忘了刪測試用的 <code>print</code></td><td>送出前把自己加的 <code>print</code> 刪掉，只留題目要的輸出。</td></tr>
+        <tr><td>輸出格式不一樣</td><td>空白、冒號、換行都要跟範例輸出<strong>一模一樣</strong>。例如 <code>print(a, ":", b)</code> 會多出空白。</td></tr>
+        <tr><td>一行有好幾個數字</td><td>用 <code>map(int, input().split())</code> 一次讀進來，不要一個 <code>input()</code> 讀一個。</td></tr>
+        <tr><td>索引超出範圍</td><td>用到 <code>i - 1</code>、<code>i + 1</code> 或上下左右的格子時，先檢查有沒有超出邊界。注意 <code>h[-1]</code> 不會報錯，會拿到最後一個。</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <h3>看懂 ZeroJudge 的結果</h3>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>結果</th><th>意思</th><th>先檢查什麼</th></tr></thead>
+      <tbody>
+        <tr><td><strong>AC</strong></td><td>全部答對</td><td>換下一題</td></tr>
+        <tr><td><strong>NA</strong></td><td>部分測資對，括號裡是分數</td><td>子題拿到了，完整解還有情況沒處理到</td></tr>
+        <tr><td><strong>WA</strong></td><td>答案錯誤</td><td>輸出格式、邊界情況、題目有沒有看錯</td></tr>
+        <tr><td><strong>RE</strong></td><td>執行錯誤</td><td>索引超出範圍、讀輸入的寫法跟格式不合</td></tr>
+        <tr><td><strong>TLE</strong></td><td>超過時間</td><td>是不是掃了整張圖太多次、迴圈停不下來</td></tr>
+        <tr><td><strong>CE</strong></td><td>編譯錯誤</td><td>語言是不是選 Python、有沒有語法錯誤</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="block" id="bonus">
+  <h2><span class="num">➕</span>5 題都寫完了？</h2>
+  <p>挑戰 2025 年 10 月的另外兩題中級真題。這兩題不在競賽裡、不計分，沒寫完可以當回家作業：</p>
+  <p><a class="zj bonus" href="https://zerojudge.tw/ShowProblem?problemid=r490" target="_blank" rel="noopener"><b>r490</b>商品包裝地</a> <a class="zj bonus" href="https://zerojudge.tw/ShowProblem?problemid=r489" target="_blank" rel="noopener"><b>r489</b>航空拍照圖</a></p>
+  <p>還有時間的話，舉手當小助教：可以幫同學看「題目的意思」，但不要直接給程式。</p>
+</section>
+
+  <nav class="unit-nav">
+    <a class="prev" href="schedule.html#week4"><div class="dir">← 課程規劃</div><div class="ttl">第 4 次課</div></a>
+    <a class="next" href="unit02b.html#s05"><div class="dir">考前複習 →</div><div class="ttl">上機評測基本功</div></a>
+  </nav>
+</main>
+
+<footer class="site">
+  明道中學 · 資電APCS週六課程（APCS 程式設計能力培訓班）　115 學年度第一學期　陳楷翔 老師<br>
+  本教材網站供課堂教學使用 · 聯絡信箱 <a href="mailto:t5089x@ms.mingdao.edu.tw">t5089x@ms.mingdao.edu.tw</a>
+</footer>
+<script src="../shared/core/progress.js"></script>
+<script src="assets/progress.js"></script>
+<script src="assets/script.js"></script>
+</body>
+</html>
