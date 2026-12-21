@@ -7,6 +7,17 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;800;900&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/style.css">
+<style>
+.w-sub { margin:20px 0 6px; font-size:1.05rem; color:var(--brand-strong); }
+.hz-tbl { display:flex; flex-wrap:wrap; gap:7px; }
+.hz-bucket { min-width:62px; flex:1 0 62px; border:1px solid var(--border); border-radius:8px; padding:5px 4px 8px; text-align:center; background:var(--surface-2); transition:outline .15s; }
+.hz-bucket .bi { font-size:.62rem; color:var(--text-faint); font-family:var(--mono); margin-bottom:4px; }
+.hz-bucket .chip { display:inline-block; background:var(--brand-soft); color:var(--brand-strong); border:1px solid var(--brand); border-radius:6px; padding:2px 8px; margin:2px; font-family:var(--mono); font-weight:700; font-size:.86rem; }
+.hz-bucket.on { outline:2px solid var(--warn); outline-offset:1px; }
+.hz-bucket.on .bi { color:var(--warn); font-weight:700; }
+.chip.hz-chip-found { background:var(--ok); color:#04150e; border-color:var(--ok); }
+.hz-empty { color:var(--text-faint); font-size:.78rem; }
+</style>
 </head>
 <body>
 <header class="topbar">
@@ -43,6 +54,8 @@
 <p>集合（Set）是一種「元素不重複、沒有順序」的資料結構，概念跟數學課的集合一模一樣。它最大的特色是：<b>檢查某個元素在不在集合裡，平均只要 O(1)</b>（陣列要逐一比對是 O(n)），因為底層是用雜湊表（Hash Table）實作的。</p>
 <div class="callout tip"><span class="t">💡 什麼時候該想到用集合？</span>
 <p>看到題目要「判斷某個值是否出現過」、「去除重複」、「兩群資料的交集/聯集」，就該想到集合——比逐一比對的陣列寫法快很多。</p></div>
+<div class="callout tip"><span class="t">🧭 先把這個 O(1) 記住</span>
+<p>集合「查一個值在不在」平均只要 O(1)，靠的是底層的<b>雜湊表</b>（原理在本單元<b>第 6 節</b>）。之後上到<b>搜尋單元</b>（循序搜尋 O(n)、二分搜尋 O(log n)）時，你會發現集合的 O(1) 是查詢效率的<b>最高境界</b>——先把這個感覺記著。另外，集合也很適合當 <b>visited 標記</b>（記「哪些東西已經處理過」），這在之後的進階題、圖的走訪很常用。</p></div>
 
 </section><section class="block">
   <h2><span class="num">02</span>Python 集合的基本操作</h2>
@@ -204,6 +217,39 @@ print(result)   # [3, 5, 8, 9] 保證由小到大</code></pre>
 </div>
 <p style="margin-top:10px;color:var(--text-soft);font-size:.9rem">如果題目沒特別要求順序，用 set() 最簡單；如果要「由小到大」，就用 sorted(set(...))。</p>
 </div>
+</section><section class="block">
+  <h2><span class="num">06</span>集合為什麼這麼快？——雜湊表底層</h2>
+<p>前面一直說集合查詢是 <b>O(1)</b>，這一節來看它到底怎麼做到的。先比一下陣列和集合「找一個值」的差別：</p>
+<div class="grid cols-2">
+  <div class="tile"><h4>🐌 陣列：逐一比對 O(n)</h4><p>要確認 x 在不在，只能從頭一個一個比，最壞情況比到最後一個——有 n 個就比 n 次。</p></div>
+  <div class="tile"><h4>⚡ 集合：直接算出位置 O(1)</h4><p>不用比，直接把 x <b>用一個函數算成一個「格子編號」</b>，跳到那一格看在不在——平均只要 1 次。</p></div>
+</div>
+<p>那個「把值算成格子編號」的函數，就叫 <b>雜湊函數（Hash Function）</b>；存放的那排格子就是 <b>雜湊表（Hash Table）</b>。最簡單的雜湊函數就是「<b>除以格子數取餘數</b>」：格子編號 = 值 % 格子數。</p>
+<h3 class="w-sub">▶ 互動：丟值進雜湊表、再查查看</h3>
+<p>下面有 10 個格子，雜湊函數用「值 % 10」。點查詢按鈕，看它怎麼<b>算一次就直接跳到那一格</b>，不用像陣列一個一個比：</p>
+<div class="tv-wrap">
+  <div class="hz-tbl" id="hzTbl"></div>
+  <div class="tv-controls" style="margin-top:14px">
+    <span style="font-size:.86rem;color:var(--text-soft);font-weight:700">查詢：</span>
+    <button class="tv-btn" onclick="hzQuery(23)">23</button>
+    <button class="tv-btn" onclick="hzQuery(33)">33</button>
+    <button class="tv-btn" onclick="hzQuery(57)">57</button>
+    <button class="tv-btn" onclick="hzQuery(99)">99</button>
+    <button class="tv-btn" onclick="hzReset()">重置</button>
+  </div>
+  <div class="tv-now" id="hzOut">點上面的值查查看…</div>
+</div>
+<div class="callout tip"><span class="t">💡 碰撞（Collision）：兩個值算到同一格怎麼辦？</span>
+<p>上面 23 和 33 都算到第 3 格（23%10=3、33%10=3），這叫<b>碰撞</b>。常見解法是把同一格的值用<b>鏈結串列</b>串起來（還記得單元 04 嗎？），查詢時只比對那一小串。只要雜湊函數夠均勻、碰撞夠少，平均查詢就仍然接近 O(1)——這也是為什麼集合「不保證順序」：值是被雜湊函數打散到各格的，不是照大小排的。</p></div>
+</section><section class="block">
+  <h2><span class="num">📎</span>附錄：什麼是雜湊 Hash？</h2>
+<p><b>雜湊函數</b>是一個把「任意大小的輸入」壓成「固定大小輸出」的函數。給它同一個輸入，永遠得到同一個輸出；但輸出看起來很亂，而且<b>很難從輸出反推回原本的輸入</b>。</p>
+<div class="grid cols-2">
+  <div class="tile"><h4>📦 在資料結構裡（本單元）</h4><p>把輸出當成「格子編號」，讓查詢、去重、判斷出現過都變成平均 O(1)。這裡在意的是<b>算得快、分佈均勻</b>。</p></div>
+  <div class="tile"><h4>🔐 在資訊安全裡（高三會學）</h4><p>同一套雜湊概念，換個用途：把密碼或整個檔案算成一段「指紋」。這裡在意的是<b>很難逆推、很難造假</b>。</p></div>
+</div>
+<div class="callout tip"><span class="t">🎓 想深入？高三選修「資訊安全導論」</span>
+<p>這裡只先讓你認識雜湊「算一個指紋／位置」的概念。到了高三的<b>資訊安全導論</b>選修課，會進一步講<b>密碼雜湊</b>（例如 SHA-256）：它怎麼安全地保護你的密碼、怎麼驗證一個檔案有沒有被偷偷竄改——同一個雜湊，在資安裡威力更大。有興趣的同學可以先把這顆種子種著。</p></div>
 </section>
 <div class="unit-nav">
   <a href="unit07.html"><span class="dir">← 上一單元</span>07 資料結構(五) 樹狀結構</a>
@@ -214,5 +260,28 @@ print(result)   # [3, 5, 8, 9] 保證由小到大</code></pre>
 <script src="../shared/core/progress.js"></script>
 <script src="assets/progress.js"></script>
 <script src="assets/script.js"></script>
+<script>
+/* 雜湊表互動（第06節） */
+var HZ_SIZE=10, HZ_KEYS=[41,23,8,57,33];
+function hzBuckets(){ var bk={}; for(var i=0;i<HZ_KEYS.length;i++){ var k=HZ_KEYS[i], b=((k%HZ_SIZE)+HZ_SIZE)%HZ_SIZE; (bk[b]=bk[b]||[]).push(k); } return bk; }
+function hzRender(onB, foundVal){
+  var bk=hzBuckets(), h='';
+  for(var i=0;i<HZ_SIZE;i++){
+    var arr=bk[i]||[];
+    var chips = arr.length ? arr.map(function(v){ return '<span class="chip'+(v===foundVal?' hz-chip-found':'')+'">'+v+'</span>'; }).join('') : '<span class="hz-empty">空</span>';
+    h+='<div class="hz-bucket'+(i===onB?' on':'')+'"><div class="bi">['+i+']</div>'+chips+'</div>';
+  }
+  document.getElementById('hzTbl').innerHTML=h;
+}
+function hzReset(){ hzRender(-1,null); document.getElementById('hzOut').textContent='點上面的值查查看…'; }
+function hzQuery(v){
+  var b=((v%HZ_SIZE)+HZ_SIZE)%HZ_SIZE, bk=hzBuckets(), arr=bk[b]||[], found=arr.indexOf(v)>=0;
+  hzRender(b, found?v:null);
+  var o=document.getElementById('hzOut');
+  if(found) o.innerHTML='查 <b>'+v+'</b>：hash('+v+') = '+v+' % 10 = <b>'+b+'</b> → 直接跳到第 '+b+' 格 → <b>找到了！</b>（這格比了 '+arr.length+' 次'+(arr.length>1?'，因為有碰撞':'')+'）。陣列的話要從頭比，最多 '+HZ_KEYS.length+' 次。';
+  else o.innerHTML='查 <b>'+v+'</b>：hash('+v+') = '+v+' % 10 = <b>'+b+'</b> → 跳到第 '+b+' 格 → 這格'+(arr.length?'只有 '+arr.join('、')+'，沒有 '+v:'是空的')+' → <b>不在集合裡</b>。一樣只算了 1 次就知道。';
+}
+(function(){ if(document.getElementById('hzTbl')) hzReset(); })();
+</script>
 </body>
 </html>
