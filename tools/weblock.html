@@ -124,7 +124,7 @@
 
   <!-- 03 第一次設定 -->
   <section class="block" id="setup">
-    <h2><span class="num">03</span>第一次使用：新增兩筆遠端命令</h2>
+    <h2><span class="num">03</span>第一次使用：新增遠端命令</h2>
     <p>只要設定一次，之後每次上課直接點選。檔案會用「檔案傳輸」送到學生電腦桌面的「檔案接收櫃」，所以命令行填那個位置。</p>
     <div class="table-wrap">
       <table>
@@ -132,10 +132,11 @@
         <tbody>
           <tr><td>網頁限制 開</td><td><code>C:\Users\user\Desktop\檔案接收櫃\WebLock.exe</code></td><td><code>on</code></td></tr>
           <tr><td>網頁限制 關</td><td><code>C:\Users\user\Desktop\檔案接收櫃\WebLock.exe</code></td><td><code>off</code></td></tr>
+          <tr><td>關閉瀏覽器（建議）</td><td><code>C:\Windows\System32\taskkill.exe</code></td><td><code>/F /IM chrome.exe /IM msedge.exe</code></td></tr>
         </tbody>
       </table>
     </div>
-    <p style="font-size:.88rem;color:var(--text-soft)">路徑中的 <code>user</code> 是學生電腦登入的帳號名稱；名稱可自訂。不確定路徑時，傳一次檔案後到學生電腦打開「檔案接收櫃」，從檔案總管網址列複製。</p>
+    <p style="font-size:.88rem;color:var(--text-soft)">「關閉瀏覽器」用的是 Windows 內建的 <code>taskkill</code>，不用另外傳檔：<code>/F</code> 是強制關閉，<code>/IM</code> 後面接要關的程式；有其他瀏覽器時再加，例如 <code>/IM firefox.exe</code>。<br>路徑中的 <code>user</code> 是學生電腦登入的帳號名稱；名稱可自訂。不確定路徑時，傳一次檔案後到學生電腦打開「檔案接收櫃」，從檔案總管網址列複製。</p>
     <ol class="steps">
       <li><b>打開遠端命令編輯器，按「新增」</b>
         教師機廣播系統左側按「遠端命令」→ 選單最下方「遠端命令編輯器」→ 按右側「新增」。清單最下面會多出一筆 <code>&lt;Unknown&gt;</code>，下方欄位就是要填的地方。
@@ -161,8 +162,11 @@
           <figcaption>命令行和「網頁限制 開」相同，只有名稱和執行參數 <code>off</code> 不同。</figcaption>
         </figure>
       </li>
-      <li><b>確認選單出現兩筆命令</b>
-        關閉編輯器後，「遠端命令」選單裡會多出「網頁限制 開」「網頁限制 關」。
+      <li><b>再新增「關閉瀏覽器」（建議）</b>
+        同樣按「新增」，依上表填入：命令行 <code>C:\Windows\System32\taskkill.exe</code>，執行參數 <code>/F /IM chrome.exe /IM msedge.exe</code>。
+      </li>
+      <li><b>確認選單出現新增的命令</b>
+        關閉編輯器後，「遠端命令」選單裡會多出「網頁限制 開」「網頁限制 關」（以及「關閉瀏覽器」）。
         <figure class="fig">
           <img src="img/05-remote-menu.png" alt="遠端命令選單出現網頁限制開與關" loading="lazy" onerror="this.closest('figure').classList.add('img-fail')">
           <div class="img-fallback">📷 截圖待補<br><span>遠端命令選單，可看到「網頁限制 開」「網頁限制 關」</span></div>
@@ -202,8 +206,12 @@
       <li><b>執行「網頁限制 開」</b>
         全選學生電腦 →「遠端命令」→「網頁限制 開」。
       </li>
-      <li><b>請學生重開瀏覽器</b>
-        通常幾秒內就生效；已經開著的瀏覽器沒反應時，關掉重開即可。打開白名單外的網站會顯示「這個頁面遭到封鎖」（Edge 的文字略有不同）。
+      <li><b>執行「關閉瀏覽器」，讓學生重新開啟</b>
+        全選學生電腦 →「遠端命令」→「關閉瀏覽器」，學生電腦上的 Chrome、Edge 會立刻關閉。請學生重新打開瀏覽器，限制就會完整生效，已經開著的分頁也不會漏網。打開白名單外的網站會顯示「這個頁面遭到封鎖」（Edge 的文字略有不同）。
+        <div class="callout warn" style="margin:12px 0 4px">
+          <span class="t">⚠ 會直接關掉，沒存的內容會不見</span>
+          <p>學生正在填的表單、還沒送出的作業都會消失。<b>只在上課或考試開始前使用，考試進行中不要按。</b>Chrome 重開時若詢問「還原分頁」，按了也沒關係，白名單外的分頁一樣會被擋。</p>
+        </div>
         <figure class="fig">
           <img src="img/06-blocked.png" alt="Chrome 顯示此網頁已遭封鎖" loading="lazy" onerror="this.closest('figure').classList.add('img-fail')">
           <div class="img-fallback">📷 截圖待補<br><span>學生電腦 Chrome 打開白名單外網站，顯示「此網頁已遭封鎖」</span></div>
