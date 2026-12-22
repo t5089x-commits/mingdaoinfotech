@@ -25,7 +25,7 @@
   <nav class="crumbs"><a href="index.html">教師工具</a> ／ <span>WebLock</span></nav>
 
   <section class="unit-hero">
-    <span class="kicker">教師工具　WebLock v1.0.0</span>
+    <span class="kicker">教師工具　WebLock v1.0.1</span>
     <h1>WebLock：用廣播系統鎖定學生瀏覽器網址</h1>
     <p>考試或上課時，讓學生電腦的 Chrome、Edge 只能開啟老師指定的網址，其他網站一律顯示「此網頁已遭封鎖」。不用一台一台設定，用教室既有的廣播系統「檔案傳輸＋遠端命令」一次套用到全班。</p>
   </section>
@@ -55,8 +55,8 @@
     <h2><span class="num">01</span>下載</h2>
     <p>程式放在 GitHub Releases，下載下來是一個壓縮檔，裡面有 <code>WebLock.exe</code>、<code>whitelist.txt</code>（白名單範例）、<code>操作說明.txt</code>。</p>
     <div class="dl-row">
-      <a class="btn primary" href="https://github.com/t5089x-commits/mingdaoinfotech/releases/download/weblock-v1.0.0/WebLock-v1.0.0.zip">⬇ 下載 WebLock v1.0.0 <small>（.zip）</small></a>
-      <a class="btn" href="https://github.com/t5089x-commits/mingdaoinfotech/releases/tag/weblock-v1.0.0" target="_blank" rel="noopener">📦 Release 頁面</a>
+      <a class="btn primary" href="https://github.com/t5089x-commits/mingdaoinfotech/releases/download/weblock-v1.0.1/WebLock-v1.0.1.zip">⬇ 下載 WebLock v1.0.1 <small>（.zip）</small></a>
+      <a class="btn" href="https://github.com/t5089x-commits/mingdaoinfotech/releases/tag/weblock-v1.0.1" target="_blank" rel="noopener">📦 Release 頁面</a>
       <a class="btn" href="https://github.com/t5089x-commits/mingdaoinfotech/tree/main/tools/weblock/src" target="_blank" rel="noopener">📄 原始碼</a>
     </div>
 
@@ -66,8 +66,8 @@
       <table>
         <thead><tr><th>檔案</th><th>SHA-256</th></tr></thead>
         <tbody>
-          <tr><td>WebLock-v1.0.0.zip</td><td class="hash">fde4431edd924429a3b1dc2e39ab9823478afd69424b7dc946cd21d3c9a4d5c3</td></tr>
-          <tr><td>WebLock.exe（解壓縮後）</td><td class="hash">0ccf76aafde460c699d22f4d0e64e7651c126d5f9f91a69bbe2b4ecdaabccb42</td></tr>
+          <tr><td>WebLock-v1.0.1.zip</td><td class="hash">3dcfc40ca862067370d39bd1c8e3fa4e2603ab0c6ce10b732e2cc9ab644caebf</td></tr>
+          <tr><td>WebLock.exe（解壓縮後）</td><td class="hash">6a00a4a13f655c016753b88b6b93627b3d723d776fe893a1e35aa688f58e807f</td></tr>
         </tbody>
       </table>
     </div>
@@ -86,7 +86,7 @@
             <div class="code-card">
               <div class="code-head"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="label">PowerShell：檢查壓縮檔</span>
                 <span class="actions"><button class="code-btn" onclick="copyCode(this)">複製</button></span></div>
-              <pre><code>Get-FileHash .\WebLock-v1.0.0.zip -Algorithm SHA256</code></pre>
+              <pre><code>Get-FileHash .\WebLock-v1.0.1.zip -Algorithm SHA256</code></pre>
             </div>
             已經解壓縮的話，到解壓縮後的資料夾改用這行檢查 exe：
             <div class="code-card">
@@ -184,7 +184,7 @@
         </figure>
       </li>
       <li><b>一次選取 WebLock.exe 和 whitelist.txt</b>
-        到解壓縮的 <code>WebLock-v1.0.0</code> 資料夾，按住 <kbd>Ctrl</kbd> 點選 <code>WebLock</code> 和 <code>whitelist</code>，按「開啟」。<b>兩個都要傳</b>：少了 <code>whitelist.txt</code>，程式不會套用任何限制。
+        到解壓縮的 <code>WebLock-v1.0.1</code> 資料夾，按住 <kbd>Ctrl</kbd> 點選 <code>WebLock</code> 和 <code>whitelist</code>，按「開啟」。<b>兩個都要傳</b>：少了 <code>whitelist.txt</code>，程式不會套用任何限制。
         <figure class="fig">
           <img src="img/01b-select-files.png" alt="同時選取 WebLock 與 whitelist 兩個檔案" loading="lazy" onerror="this.closest('figure').classList.add('img-fail')">
           <div class="img-fallback">📷 截圖待補<br><span>檔案選擇視窗，同時選取 WebLock 和 whitelist</span></div>
@@ -248,17 +248,52 @@
       <pre><code># MDCPP
 mdcpp.mingdao.edu.tw
 
-# 教學網站
+# 教學網站（只開放 mingdaoinfotech 這個網站）
 t5089x-commits.github.io/mingdaoinfotech
 
-# Google 表單（限定學校帳號登入時需要 accounts.google.com）
+# 學校網站
+www.mingdao.edu.tw
+www3.mingdao.edu.tw
+
+# Google 登入／登出（含學校帳號 ms.mingdao.edu.tw）
+www.google.com/a/ms.mingdao.edu.tw
+accounts.google.com
+accounts.google.com.tw
+accounts.youtube.com
+ogs.google.com
+myaccount.google.com
+www.google.com/accounts
+www.google.com.tw/accounts
+
+# Gmail
+mail.google.com
+
+# Google 表單
 docs.google.com/forms
 forms.gle
-accounts.google.com
 
-# ChatGPT（登入會經過 auth.openai.com）
-chatgpt.com
-auth.openai.com</code></pre>
+# Google Classroom（含繳交作業、開啟附件）
+classroom.google.com
+drive.google.com
+drive.usercontent.google.com
+docs.google.com/picker
+docs.google.com/document
+docs.google.com/presentation
+docs.google.com/spreadsheets
+
+# Google 服務元件（雲端硬碟預覽、文件上方「檔案」等選單需要）
+apis.google.com
+content.googleapis.com
+clients6.google.com
+
+# 雲端硬碟裡的影片要能播放時，把下一行開頭的 # 拿掉
+# youtube.googleapis.com</code></pre>
+    </div>
+
+    <p style="font-size:.88rem;color:var(--text-soft)">這份清單已實測可讓學生用學校帳號（ms.mingdao.edu.tw）登入 Google、Classroom、Gmail，並開啟、繳交雲端硬碟裡的作業檔案。要用 ChatGPT 再加上 <code>chatgpt.com</code> 和 <code>auth.openai.com</code>。</p>
+    <div class="callout tip">
+      <span class="t">💡 從網頁複製網址也沒關係</span>
+      <p>v1.0.1 起，程式會自動整理：去掉 <code>https://</code>、結尾的 <code>/</code>、看不見的特殊空白，<code>[文字](網址)</code> 這種連結格式也會取出網址。真的看不懂的行會略過，並寫在執行紀錄 <code>WebLock_log.txt</code> 裡。</p>
     </div>
 
     <h3>小工具：貼上網址，直接轉成白名單寫法</h3>
@@ -300,14 +335,23 @@ auth.openai.com</code></pre>
       <table>
         <thead><tr><th>狀況</th><th>要加入的網域</th></tr></thead>
         <tbody>
-          <tr><td>Google 登入卡住</td><td><code>accounts.youtube.com</code>（部分登入流程會經過）</td></tr>
+          <tr><td>Google 登入卡住、無法登出</td><td><code>accounts.youtube.com</code>、<code>accounts.google.com.tw</code>、<code>ogs.google.com</code>（右上角大頭貼選單）、<code>www.google.com/accounts</code>、<code>www.google.com.tw/accounts</code></td></tr>
+          <tr><td>學校帳號登入入口</td><td><code>www.google.com/a/ms.mingdao.edu.tw</code>（其他學校換成自己的網域）</td></tr>
           <tr><td>ChatGPT 用 Microsoft 帳號登入</td><td><code>login.live.com</code>、<code>login.microsoftonline.com</code></td></tr>
           <tr><td>Google 表單有「上傳檔案」題</td><td><code>drive.google.com</code></td></tr>
+          <tr><td>雲端硬碟檔案按「下載」被擋</td><td><code>drive.usercontent.google.com</code></td></tr>
+          <tr><td>檔案預覽畫面上方「檔案」等選單按不動</td><td><code>apis.google.com</code>、<code>content.googleapis.com</code>、<code>clients6.google.com</code>（Google 的服務元件，不是可瀏覽的網站）</td></tr>
+          <tr><td>雲端硬碟裡的影片不能播放</td><td><code>youtube.googleapis.com</code>（影片播放元件，不會開放 YouTube 網站）</td></tr>
           <tr><td>網頁嵌入的 YouTube 影片</td><td><code>www.youtube.com/embed</code>、<code>www.youtube-nocookie.com</code></td></tr>
         </tbody>
       </table>
     </div>
-    <p>遇到其他狀況時，看被擋頁面網址列顯示的網域，把它加進 <code>whitelist.txt</code> 即可。可以先用 <a href="weblock-test.html">白名單測試頁</a> 逐項確認哪些會被擋。</p>
+    <p>遇到其他狀況時，看被擋頁面網址列顯示的網域，把它加進 <code>whitelist.txt</code> 即可。</p>
+    <div class="callout tip">
+      <span class="t">🔎 頁面開得了，但按鈕按不動、畫面空白？</span>
+      <p>這是頁面裡嵌入的元件被擋了，網址列看不出來。在套用限制的電腦上按 <kbd>F12</kbd> →「Console（主控台）」，再操作一次那個按鈕，找出現 <code>ERR_BLOCKED_BY_ADMINISTRATOR</code> 的紅字，後面的網址就是要加進白名單的網域。</p>
+    </div>
+    <p>可以先用 <a href="weblock-test.html">白名單測試頁</a> 逐項確認哪些會被擋。</p>
   </section>
 
   <!-- 06 檢查與疑難排解 -->
