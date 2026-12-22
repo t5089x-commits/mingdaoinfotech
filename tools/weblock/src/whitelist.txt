@@ -7,11 +7,40 @@ mdcpp.mingdao.edu.tw
 # 教學網站（只開放 mingdaoinfotech 這個網站）
 t5089x-commits.github.io/mingdaoinfotech
 
+# 學校網站
+www.mingdao.edu.tw
+www3.mingdao.edu.tw
+
+# Google 登入／登出（含學校帳號 ms.mingdao.edu.tw）
+www.google.com/a/ms.mingdao.edu.tw
+accounts.google.com
+accounts.google.com.tw
+accounts.youtube.com
+ogs.google.com
+myaccount.google.com
+www.google.com/accounts
+www.google.com.tw/accounts
+
+# Gmail
+mail.google.com
+
 # Google 表單
 docs.google.com/forms
 forms.gle
-accounts.google.com
 
-# ChatGPT
-chatgpt.com
-auth.openai.com
+# Google Classroom（含繳交作業、開啟附件）
+classroom.google.com
+drive.google.com
+drive.usercontent.google.com
+docs.google.com/picker
+docs.google.com/document
+docs.google.com/presentation
+docs.google.com/spreadsheets
+
+# Google 服務元件（雲端硬碟預覽、文件上方「檔案」等選單需要）
+apis.google.com
+content.googleapis.com
+clients6.google.com
+
+# 雲端硬碟裡的影片要能播放時，把下一行開頭的 # 拿掉
+# youtube.googleapis.com

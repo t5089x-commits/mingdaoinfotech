@@ -49,7 +49,46 @@ static int write_list(const wchar_t *base, const wchar_t *name, wchar_t **items,
     return 0;
 }
 
-/* 讀 whitelist.txt：UTF-8（有無 BOM 皆可）或 ANSI；# 開頭為註解 */
+/* 是否為要去掉的空白：一般空白、Tab、不換行空白、全形空白、零寬字元、BOM */
+static int is_junk(wchar_t c) {
+    return c == L' ' || c == L'\t' || c == 0x00A0 || c == 0x3000 ||
+           c == 0x200B || c == 0x200C || c == 0x200D || c == 0x2060 || c == 0xFEFF;
+}
+
+/* 整理一行：去掉頭尾空白；[文字](網址) 取出網址；去掉 http(s)://。
+ * 回傳 1 = 可用的網址，0 = 註解或空行，-1 = 看不懂 */
+static int clean_line(wchar_t *line, wchar_t **out) {
+    /* 先把中間夾帶的零寬字元整個移除 */
+    wchar_t *r = line, *w = line;
+    for (; *r; r++) if (!(*r == 0x200B || *r == 0x200C || *r == 0x200D || *r == 0x2060 || *r == 0xFEFF)) *w++ = *r;
+    *w = 0;
+    while (is_junk(*line)) line++;
+    wchar_t *e = line + wcslen(line);
+    while (e > line && is_junk(e[-1])) *--e = 0;
+    if (!*line || *line == L'#') return 0;
+
+    /* Markdown 連結 [text](url) → url */
+    if (*line == L'[') {
+        wchar_t *a = wcsstr(line, L"](");
+        wchar_t *b = a ? wcschr(a + 2, L')') : NULL;
+        if (a && b) { *b = 0; line = a + 2; }
+        else return -1;
+    }
+    /* 去掉 http:// 或 https:// */
+    if (_wcsnicmp(line, L"https://", 8) == 0) line += 8;
+    else if (_wcsnicmp(line, L"http://", 7) == 0) line += 7;
+    /* 去掉結尾的 / */
+    e = line + wcslen(line);
+    while (e > line && e[-1] == L'/') *--e = 0;
+    if (!*line) return -1;
+    /* 中間還有空白、或沒有 . 的（例外：*） → 看不懂 */
+    for (wchar_t *q = line; *q; q++) if (is_junk(*q) || *q == L'[' || *q == L']' || *q == L'(' || *q == L')') return -1;
+    if (!wcschr(line, L'.') && wcscmp(line, L"*") != 0) return -1;
+    *out = line;
+    return 1;
+}
+
+/* 讀 whitelist.txt：UTF-8（有無 BOM 皆可）或 ANSI；# 開頭為註解；重複的只留一筆 */
 static int load_list(const wchar_t *path, wchar_t **out, wchar_t **storage) {
     HANDLE h = CreateFileW(path, GENERIC_READ, FILE_SHARE_READ, NULL, OPEN_EXISTING, 0, NULL);
     if (h == INVALID_HANDLE_VALUE) return -1;
@@ -65,15 +104,29 @@ static int load_list(const wchar_t *path, wchar_t **out, wchar_t **storage) {
     wchar_t *w = (wchar_t *)HeapAlloc(GetProcessHeap(), HEAP_ZERO_MEMORY, (wl + 2) * sizeof(wchar_t));
     MultiByteToWideChar(cp, 0, p, len, w, wl);
     *storage = w;
-    int n = 0;
+    int n = 0, lineno = 0;
+    wchar_t msg[600];
     wchar_t *ctx = NULL;
-    for (wchar_t *line = wcstok(w, L"\r\n", &ctx); line && n < MAXN; line = wcstok(NULL, L"\r\n", &ctx)) {
-        while (*line == L' ' || *line == L'\t' || *line == 0xFEFF) line++;
-        wchar_t *e = line + wcslen(line);
-        while (e > line && (e[-1] == L' ' || e[-1] == L'\t')) *--e = 0;
-        if (!*line || *line == L'#') continue;
-        out[n++] = line;
+    /* 用 \n 切行，保留行號（\r 在 clean_line 前去掉） */
+    for (wchar_t *line = w; line && n < MAXN; ) {
+        wchar_t *nl = wcschr(line, L'\n');
+        if (nl) *nl = 0;
+        lineno++;
+        size_t L = wcslen(line);
+        if (L && line[L - 1] == L'\r') line[L - 1] = 0;
+        wchar_t *url = NULL;
+        int r = clean_line(line, &url);
+        if (r == 1) {
+            int dup = 0;
+            for (int i = 0; i < n; i++) if (_wcsicmp(out[i], url) == 0) { dup = 1; break; }
+            if (!dup) out[n++] = url;
+        } else if (r == -1) {
+            swprintf(msg, 600, L"  略過第 %d 行（看不懂）：%.200s", lineno, line);
+            logw(msg);
+        }
+        line = nl ? nl + 1 : NULL;
     }
+    (void)ctx;
     return n;
 }
 
