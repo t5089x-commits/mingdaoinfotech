@@ -31,9 +31,9 @@
    細節說明寫在那個檔案裡。
    =========================================================== */
 window.ALL_COURSE_PROGRESS = {
-  "it-tech": 8,
-  "algo": 8,
-  "infosec": 8,
+  "it-tech": 14,
+  "algo": 14,
+  "infosec": 12,
   "advprog": 8,
   "apcs": 9,
   teacherKey: "ji32k7au4a83"   // 🎉 恭喜你獲得密碼！寄信到 t5089x@ms.mingdao.edu.tw 告訴老師。
