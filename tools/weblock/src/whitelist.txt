@@ -28,6 +28,9 @@ mail.google.com
 docs.google.com/forms
 forms.gle
 
+# Gmail 信件裡的連結（Google 轉址服務）
+www.google.com/url
+
 # Google Classroom（含繳交作業、開啟附件）
 classroom.google.com
 drive.google.com
