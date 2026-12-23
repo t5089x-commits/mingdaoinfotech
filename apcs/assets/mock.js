@@ -3,10 +3,10 @@
   "use strict";
   var KEY = "apcs-g10-mock-v1";
   var LIMIT = 90 * 60 * 1000;
-  /* 交卷後把成績送到老師的 Google 表單（欄位順序：班級座號、姓名、分數、答對題數、作答時間、錯的題號、交卷時間） */
-  var FORM = "https://docs.google.com/forms/d/e/1FAIpQLSeDfmX3GumDT-VV2akyRSjULxGOIzg0R__3XvjTzN88z6toZw/";
-  var FORM_FIELDS = ["entry.2039380442", "entry.692461812", "entry.1821119743", "entry.692157881",
-                     "entry.1139217022", "entry.436316649", "entry.337028093"];
+  /* 交卷後把成績送到老師的 Google 表單（欄位順序：班級座號、姓名、分數、答對題數、作答時間、錯的題號、交卷時間）
+     網址與欄位用 base64 編碼，原始碼不直接顯示明碼（僅表面遮掩，非真正加密） */
+  var FORM = atob("aHR0cHM6Ly9kb2NzLmdvb2dsZS5jb20vZm9ybXMvZC9lLzFGQUlwUUxTZURmbVgzR3VtRFQtVlYyYWt5UlNqVUx4R09JemcwUl9fM1h2alR6Tjg4ejZ0b1p3Lw==");
+  var FORM_FIELDS = atob("ZW50cnkuMjAzOTM4MDQ0MixlbnRyeS42OTI0NjE4MTIsZW50cnkuMTgyMTExOTc0MyxlbnRyeS42OTIxNTc4ODEsZW50cnkuMTEzOTIxNzAyMixlbnRyeS40MzYzMTY2NDksZW50cnkuMzM3MDI4MDkz").split(",");
   /* true：交卷時在背景自動送出（表單必須設定「不需登入」才收得到）
      false：交卷時另開分頁顯示填好的表單，學生按「提交」（表單可以要求登入明道帳號） */
   var AUTO_SEND = true;
