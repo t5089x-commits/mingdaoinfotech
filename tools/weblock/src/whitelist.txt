@@ -1,4 +1,4 @@
-# WebLock 白名單：一行一個網址，# 開頭是註解
+﻿# WebLock 白名單：一行一個網址，# 開頭是註解
 # 寫網域 = 開放整個網站；加上路徑 = 只開放那個路徑底下
 
 # MDCPP
@@ -20,16 +20,18 @@ ogs.google.com
 myaccount.google.com
 www.google.com/accounts
 www.google.com.tw/accounts
+www.google.com.tw/intl
 
 # Gmail
 mail.google.com
+workspace.google.com
+
+# Gmail 信件裡的連結（Google 轉址服務）
+www.google.com/url
 
 # Google 表單
 docs.google.com/forms
 forms.gle
-
-# Gmail 信件裡的連結（Google 轉址服務）
-www.google.com/url
 
 # Google Classroom（含繳交作業、開啟附件）
 classroom.google.com
@@ -39,6 +41,13 @@ docs.google.com/picker
 docs.google.com/document
 docs.google.com/presentation
 docs.google.com/spreadsheets
+
+# Google 試算表／文件的其他網址格式與元件（試算表打不開時加的）
+sheets.google.com
+docs.google.com/a/ms.mingdao.edu.tw
+docs.google.com/u
+docs.google.com/static
+docs.google.com/offline
 
 # Google 服務元件（雲端硬碟預覽、文件上方「檔案」等選單需要）
 apis.google.com
