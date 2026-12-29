@@ -71,6 +71,11 @@
 <p>資料量小的時候，O(n²) 排序法跑起來感覺不出差異；但資料量一大，O(n²) 會慢到「明明邏輯是對的，卻超過時間限制而拿不到分數」。這也是為什麼比賽和 APCS 都建議直接呼叫內建的 <code>sort()</code>——它保證是 O(n log n)。</p></div>
 
 </section><section class="block">
+  <h2><span class="num">🏁</span>效率對決：同一組資料，各排序法比幾次</h2>
+<p>上面的表是算出來的，這裡讓你<b>親手試</b>：拉「資料量 n」或按「換一組資料」，看同一組亂數下五種排序法各要比較幾次——<span style="color:var(--danger);font-weight:700">紅色</span>是 O(n²)（氣泡/選擇/插入）、<span style="color:var(--ok);font-weight:700">綠色</span>是 O(n log n)（快速/合併）。把 n 拉大，差距馬上爆開。</p>
+<div class="sortrace" data-n="40"></div>
+</section>
+<section class="block">
   <h2><span class="num">03</span>怎麼選排序法？</h2>
   
 <div class="table-wrap">
@@ -93,6 +98,7 @@
 </div>
 </main>
 <footer class="site">基礎演算法教材網站 ｜ 明道中學高二資訊科技課程 ｜ 單元 14：演算法(六) 排序效能分析</footer>
+<script src="assets/sortviz.js"></script>
 <script src="../shared/core/progress.js"></script>
 <script src="assets/progress.js"></script>
 <script src="assets/script.js"></script>
