@@ -1,8 +1,8 @@
 /* 共用排序動畫引擎 sortviz.js
- * 用法：在頁面放  <div class="sortviz2" data-algo="bubble" data-n="18"></div>
- *       data-algo: bubble | selection | insertion | quick | merge
- *       data-n   : 長條數量（預設 18）
- * 會即時跑演算法、用長條高度呈現，支援 自動播放／下一步／換一組／速度／比較‧搬移次數。
+ * 用法：<div class="sortviz2" data-algo="bubble|selection|insertion|quick|merge" data-n="16"></div>
+ *       <div class="sortrace" data-n="40"></div>   （效率對決）
+ * 即時跑演算法、長條高度呈現，支援 自動播放／下一步／換一組／速度／比較‧搬移次數。
+ * 快排＝霍爾雙指標、基準取最左 a[left]（對齊課堂程式碼）；合併含「切分階段」。
  */
 (function () {
   "use strict";
@@ -11,7 +11,9 @@
   var CSS = ''
     + '.sv2{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:14px 14px 12px;margin:14px 0;box-shadow:var(--shadow)}'
     + '.sv2-stage{display:flex;align-items:flex-end;gap:3px;height:180px;padding:0 2px}'
-    + '.sv2-col{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:stretch;height:100%}'
+    + '.sv2-col{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:stretch;height:100%;transition:opacity .15s}'
+    + '.sv2-col.dim{opacity:.24}'
+    + '.sv2-col.divr{border-right:3px dashed var(--accent)}'
     + '.sv2-bar{background:var(--brand-soft);border:1.5px solid var(--brand);border-bottom:none;border-radius:4px 4px 0 0;transition:height .08s linear,background .08s,border-color .08s}'
     + '.sv2-bar.cmp{background:var(--warn);border-color:var(--warn)}'
     + '.sv2-bar.swp{background:var(--danger);border-color:var(--danger)}'
@@ -19,6 +21,7 @@
     + '.sv2-bar.wr{background:var(--danger);border-color:var(--danger)}'
     + '.sv2-bar.done{background:var(--ok);border-color:var(--ok)}'
     + '.sv2-num{font-family:var(--mono);font-size:.68rem;color:var(--text-soft);text-align:center;margin-top:3px;font-weight:700}'
+    + '.sv2-ptr{font-family:var(--mono);font-size:.66rem;font-weight:800;color:var(--brand-strong);text-align:center;margin-top:2px;line-height:1;min-height:1em}'
     + '.sv2-ctrl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}'
     + '.sv2-btn{font:inherit;font-weight:700;font-size:.86rem;border:1px solid var(--border);border-radius:999px;padding:7px 15px;cursor:pointer;background:var(--surface-2);color:var(--text)}'
     + '.sv2-btn.primary{background:var(--brand);color:#fff;border-color:var(--brand)}'
@@ -28,6 +31,7 @@
     + '.sv2-stat b{color:var(--brand-strong);font-family:var(--mono)}'
     + '.sv2-legend{display:flex;gap:14px;flex-wrap:wrap;font-size:.72rem;color:var(--text-faint);margin-top:8px}'
     + '.sv2-legend i{width:12px;height:12px;border-radius:3px;display:inline-block;vertical-align:-2px;margin-right:4px}'
+    + '.sv2-legend i.line{width:0;height:13px;border-radius:0;border-left:3px dashed var(--accent)}'
     + '.sv2-note{font-size:.86rem;color:var(--text-soft);margin-top:8px;min-height:1.3em}'
     + '.svr-row{display:flex;align-items:center;gap:10px;margin:7px 0}'
     + '.svr-name{width:92px;flex:none;font-weight:700;font-size:.88rem;color:var(--text)}'
@@ -45,13 +49,10 @@
   }
 
   /* ---- 各演算法：即時跑並記錄每一步 frame ---- */
-  function frameOf(a, hi, cmp, mov, sorted, note) {
-    return { a: a.slice(), hi: hi || {}, cmp: cmp, mov: mov, sorted: sorted.slice(), note: note || '' };
-  }
   function build(algo, a0) {
     var a = a0.slice(), n = a.length, F = [], cmp = 0, mov = 0;
     var sorted = []; for (var i = 0; i < n; i++) sorted.push(false);
-    function push(hi, note) { F.push(frameOf(a, hi, cmp, mov, sorted, note)); }
+    function push(hi, note) { F.push({ a: a.slice(), hi: hi || {}, cmp: cmp, mov: mov, sorted: sorted.slice(), note: note || '' }); }
     push({}, '初始資料');
 
     if (algo === 'bubble') {
@@ -83,33 +84,37 @@
       }
       for (var s = 0; s < n; s++) sorted[s] = true;
     } else if (algo === 'quick') {
-      (function qs(lo, hi2) {
-        if (lo > hi2) return;
-        if (lo === hi2) { sorted[lo] = true; return; }
-        var pivot = a[hi2], i4 = lo;
-        push({ piv: hi2 }, '選最右邊 ' + pivot + ' 當基準(pivot)');
-        for (var j4 = lo; j4 < hi2; j4++) {
-          cmp++; push({ cmp: [j4], piv: hi2 }, '和基準比大小');
-          if (a[j4] < pivot) { if (i4 !== j4) { var t4 = a[i4]; a[i4] = a[j4]; a[j4] = t4; mov++; push({ swp: [i4, j4], piv: hi2 }, '比基準小 → 換到左區'); } i4++; }
+      /* 霍爾雙指標、基準取最左 a[left]，對齊課堂程式碼 */
+      (function qs(left, right) {
+        if (left > right) return;
+        if (left === right) { sorted[left] = true; return; }
+        var i = left, j = right, key = a[left];
+        push({ range: [left, right], piv: left, pi: i, pj: j }, '處理範圍 [' + left + '..' + right + ']，用最左邊的 ' + key + ' 當基準(pivot)');
+        while (i !== j) {
+          while (a[j] > key && i < j) { cmp++; push({ range: [left, right], piv: left, pi: i, pj: j, cmp: [j] }, '右指標 j：' + a[j] + ' > 基準 ' + key + '，往左移'); j--; }
+          while (a[i] <= key && i < j) { cmp++; push({ range: [left, right], piv: left, pi: i, pj: j, cmp: [i] }, '左指標 i：' + a[i] + ' ≤ 基準 ' + key + '，往右移'); i++; }
+          if (i < j) { var t4 = a[i]; a[i] = a[j]; a[j] = t4; mov++; push({ range: [left, right], piv: left, pi: i, pj: j, swp: [i, j] }, 'i、j 都卡住 → 交換 a[' + i + '] 和 a[' + j + ']'); }
         }
-        var t5 = a[i4]; a[i4] = a[hi2]; a[hi2] = t5; mov++; push({ swp: [i4, hi2] }, '基準歸位');
-        sorted[i4] = true;
-        qs(lo, i4 - 1); qs(i4 + 1, hi2);
+        a[left] = a[i]; a[i] = key; mov++;
+        sorted[i] = true;
+        push({ range: [left, right], piv: i, div: i, swp: [i] }, '基準歸位到 index ' + i + '：左邊都比它小、右邊都比它大，從這裡切成兩半');
+        qs(left, i - 1); qs(i + 1, right);
       })(0, n - 1);
       for (var s2 = 0; s2 < n; s2++) sorted[s2] = true;
     } else if (algo === 'merge') {
       var aux = a.slice();
-      (function ms(lo, hi3) {
-        if (lo >= hi3) return;
-        var mid = Math.floor((lo + hi3) / 2);
-        ms(lo, mid); ms(mid + 1, hi3);
-        for (var x = lo; x <= hi3; x++) aux[x] = a[x];
+      (function ms(lo, hi) {
+        if (lo >= hi) return;
+        var mid = (lo + hi) >> 1;
+        push({ range: [lo, hi], div: mid }, '把 [' + lo + '..' + hi + '] 從中間切成兩半（切到剩一個才開始合併）');
+        ms(lo, mid); ms(mid + 1, hi);
+        for (var x = lo; x <= hi; x++) aux[x] = a[x];
         var p = lo, q = mid + 1;
-        for (var k = lo; k <= hi3; k++) {
+        for (var k = lo; k <= hi; k++) {
           if (p > mid) { a[k] = aux[q++]; }
-          else if (q > hi3) { a[k] = aux[p++]; }
+          else if (q > hi) { a[k] = aux[p++]; }
           else { cmp++; if (aux[p] <= aux[q]) a[k] = aux[p++]; else a[k] = aux[q++]; }
-          mov++; push({ wr: [k] }, '合併：把較小的寫回位置 ' + k);
+          mov++; push({ range: [lo, hi], div: mid, wr: [k] }, '合併 [' + lo + '..' + hi + ']：把兩半中較小的寫回位置 ' + k);
         }
       })(0, n - 1);
       for (var s3 = 0; s3 < n; s3++) sorted[s3] = true;
@@ -121,8 +126,12 @@
 
   function init(root) {
     var algo = root.getAttribute('data-algo') || 'bubble';
-    var n = parseInt(root.getAttribute('data-n') || '18', 10);
+    var n = parseInt(root.getAttribute('data-n') || '16', 10);
     root.classList.add('sv2');
+    var legend;
+    if (algo === 'quick') legend = '<span><i style="background:var(--warn)"></i>指標在看的</span><span><i style="background:var(--danger)"></i>交換</span><span><i style="background:var(--accent)"></i>基準 pivot</span><span><i style="background:var(--ok)"></i>已排好</span><span>i／j＝兩端往中間找的指標，灰色＝目前不處理的範圍</span>';
+    else if (algo === 'merge') legend = '<span><i style="background:var(--danger)"></i>寫回</span><span><i class="line"></i>切分線(中間)</span><span><i style="background:var(--ok)"></i>已排好</span><span>灰色＝目前不處理的範圍</span>';
+    else legend = '<span><i style="background:var(--warn)"></i>正在比較</span><span><i style="background:var(--danger)"></i>交換</span><span><i style="background:var(--ok)"></i>已排好</span>';
     root.innerHTML =
       '<div class="sv2-stage"></div>' +
       '<div class="sv2-note"></div>' +
@@ -134,11 +143,7 @@
         '<input type="range" class="sv2-speed" min="1" max="10" value="6">' +
       '</div>' +
       '<div class="sv2-stat">比較次數：<b class="sv2-cmp">0</b>　搬移/交換：<b class="sv2-mov">0</b>　步驟：<b class="sv2-stp">0</b></div>' +
-      '<div class="sv2-legend">' +
-        '<span><i style="background:var(--warn)"></i>正在比較</span>' +
-        '<span><i style="background:var(--danger)"></i>交換/搬移</span>' +
-        (algo === 'quick' ? '<span><i style="background:var(--accent)"></i>基準 pivot</span>' : '') +
-        '<span><i style="background:var(--ok)"></i>已排好</span></div>';
+      '<div class="sv2-legend">' + legend + '</div>';
     var stage = root.querySelector('.sv2-stage'), note = root.querySelector('.sv2-note');
     var playBtn = root.querySelector('.sv2-play'), stepBtn = root.querySelector('.sv2-step'),
         shufBtn = root.querySelector('.sv2-shuffle'), speed = root.querySelector('.sv2-speed');
@@ -146,10 +151,12 @@
     var frames = [], idx = 0, timer = null, showNums = (n <= 14);
 
     function render() {
-      var f = frames[idx], maxV = n;
+      var f = frames[idx], maxV = n, r = f.hi.range;
       stage.innerHTML = '';
       f.a.forEach(function (v, k) {
         var col = document.createElement('div'); col.className = 'sv2-col';
+        if (r && (k < r[0] || k > r[1])) col.classList.add('dim');
+        if (f.hi.div === k) col.classList.add('divr');
         var bar = document.createElement('div'); bar.className = 'sv2-bar';
         bar.style.height = Math.round(v / maxV * 100) + '%';
         if (f.sorted[k]) bar.classList.add('done');
@@ -159,6 +166,11 @@
         if (f.hi.wr && f.hi.wr.indexOf(k) >= 0) bar.classList.add('wr');
         col.appendChild(bar);
         if (showNums) { var nm = document.createElement('div'); nm.className = 'sv2-num'; nm.textContent = v; col.appendChild(nm); }
+        if (f.hi.pi === k || f.hi.pj === k) {
+          var pr = document.createElement('div'); pr.className = 'sv2-ptr';
+          pr.textContent = (f.hi.pi === k && f.hi.pj === k) ? 'i,j' : (f.hi.pi === k ? 'i' : 'j');
+          col.appendChild(pr);
+        }
         stage.appendChild(col);
       });
       note.textContent = f.note;
@@ -197,7 +209,17 @@
     } else if (algo === 'insertion') {
       for (var i3 = 1; i3 < n; i3++) { var j3 = i3; while (j3 > 0) { cmp++; if (a[j3 - 1] > a[j3]) { t = a[j3 - 1]; a[j3 - 1] = a[j3]; a[j3] = t; mov++; j3--; } else break; } }
     } else if (algo === 'quick') {
-      (function qs(lo, hi) { if (lo >= hi) return; var p = a[hi], i = lo; for (var j = lo; j < hi; j++) { cmp++; if (a[j] < p) { t = a[i]; a[i] = a[j]; a[j] = t; mov++; i++; } } t = a[i]; a[i] = a[hi]; a[hi] = t; mov++; qs(lo, i - 1); qs(i + 1, hi); })(0, n - 1);
+      (function qs(left, right) {
+        if (left >= right) return;
+        var i = left, j = right, key = a[left];
+        while (i !== j) {
+          while (a[j] > key && i < j) { cmp++; j--; }
+          while (a[i] <= key && i < j) { cmp++; i++; }
+          if (i < j) { t = a[i]; a[i] = a[j]; a[j] = t; mov++; }
+        }
+        a[left] = a[i]; a[i] = key; mov++;
+        qs(left, i - 1); qs(i + 1, right);
+      })(0, n - 1);
     } else if (algo === 'merge') {
       var aux = a.slice();
       (function ms(lo, hi) { if (lo >= hi) return; var mid = (lo + hi) >> 1; ms(lo, mid); ms(mid + 1, hi); for (var x = lo; x <= hi; x++) aux[x] = a[x]; var p = lo, q = mid + 1; for (var k = lo; k <= hi; k++) { if (p > mid) a[k] = aux[q++]; else if (q > hi) a[k] = aux[p++]; else { cmp++; if (aux[p] <= aux[q]) a[k] = aux[p++]; else a[k] = aux[q++]; } mov++; } })(0, n - 1);
@@ -223,19 +245,16 @@
     function run() {
       var n = parseInt(slider.value, 10); nLbl.textContent = n;
       var arr = shuffled(n);
-      var res = RACE.map(function (r) { return { name: r[0], cls: r[2], c: countOps(r[1], arr).cmp }; });
-      var mx = Math.max.apply(null, res.map(function (r) { return r.c; }));
-      bars.innerHTML = res.map(function (r) {
-        return '<div class="svr-row"><span class="svr-name">' + r.name + '</span>' +
-          '<span class="svr-track"><span class="svr-fill ' + r.cls + '" style="width:' + Math.max(2, Math.round(r.c / mx * 100)) + '%"></span></span>' +
-          '<span class="svr-cnt">' + r.c + ' 次比較</span></div>';
+      var res = RACE.map(function (rr) { return { name: rr[0], cls: rr[2], c: countOps(rr[1], arr).cmp }; });
+      var mx = Math.max.apply(null, res.map(function (rr) { return rr.c; }));
+      bars.innerHTML = res.map(function (rr) {
+        return '<div class="svr-row"><span class="svr-name">' + rr.name + '</span>' +
+          '<span class="svr-track"><span class="svr-fill ' + rr.cls + '" style="width:' + Math.max(2, Math.round(rr.c / mx * 100)) + '%"></span></span>' +
+          '<span class="svr-cnt">' + rr.c + ' 次比較</span></div>';
       }).join('');
-      var n2 = res[0].c, nlog = res[3].c;
-      note.innerHTML = '資料量 n＝' + n + '：O(n²) 要比 <b>' + n2 + '</b> 次左右，O(n log n) 只要 <b>' + nlog + '</b> 次。把 n 拉大看看差距怎麼爆開。';
+      note.innerHTML = '資料量 n＝' + n + '：O(n²) 要比 <b>' + res[0].c + '</b> 次左右，O(n log n) 只要 <b>' + res[3].c + '</b> 次。把 n 拉大看看差距怎麼爆開。';
     }
-    slider.addEventListener('input', run);
-    shuf.addEventListener('click', run);
-    run();
+    slider.addEventListener('input', run); shuf.addEventListener('click', run); run();
   }
 
   function boot() {
