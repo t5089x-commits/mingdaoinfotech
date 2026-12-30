@@ -7,6 +7,9 @@ mdcpp.mingdao.edu.tw
 # 教學網站（只開放 mingdaoinfotech 這個網站）
 t5089x-commits.github.io/mingdaoinfotech
 
+# ZeroJudge 解題系統（整個網站；用 Google 帳號登入時，靠下方「Google 登入」區塊）
+zerojudge.tw
+
 # 學校網站
 www.mingdao.edu.tw
 www3.mingdao.edu.tw
