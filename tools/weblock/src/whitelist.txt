@@ -33,6 +33,9 @@ www.google.com/url
 docs.google.com/forms
 forms.gle
 
+# Google 文件類登入後的回跳（沒登入時開表單、試算表會經過）
+docs.google.com/accounts
+
 # Google Classroom（含繳交作業、開啟附件）
 classroom.google.com
 drive.google.com
